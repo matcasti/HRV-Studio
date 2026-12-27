@@ -3,53 +3,94 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>HRV Studio — Análisis Profesional de Variabilidad Cardíaca</title>
+<title>HRV Studio: análisis de la variabilidad de la frecuencia cardíaca</title>
 <meta name="description" content="Análisis de la variabilidad de la frecuencia cardíaca (HRV) en el navegador, sin instalar nada: limpieza de intervalos RR, índices de tiempo, frecuencia y no lineales, y reportes.">
 <meta property="og:type" content="website">
 <meta property="og:title" content="HRV Studio">
 <meta property="og:description" content="Análisis de la variabilidad de la frecuencia cardíaca (HRV) en el navegador, sin instalar nada: limpieza de intervalos RR, índices de tiempo, frecuencia y no lineales, y reportes.">
 <meta property="og:url" content="https://matcasti.github.io/HRV-Studio/">
 <meta property="og:locale" content="es_CL">
+<meta name="theme-color" content="#0B1220">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%23007A8F'/%3E%3Cpath d='M4 17h6l3-9 5 16 3-7h7' fill='none' stroke='%23fff' stroke-width='2.6' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
 <link rel="canonical" href="https://matcasti.github.io/HRV-Studio/">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=Outfit:wght@300;400;500;600&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
-<link href="css/style.css?v=1.0.1" rel="stylesheet">
+<link href="css/style.css?v=1.1.0" rel="stylesheet">
 <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
 </head>
 <body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
+  <symbol id="i-heart" viewBox="0 0 24 24"><path d="M12 20.5S3.5 15.4 3.5 9.3A4.8 4.8 0 0 1 12 6.4a4.8 4.8 0 0 1 8.5 2.9c0 6.1-8.5 11.2-8.5 11.2Z"/></symbol>
+  <symbol id="i-folder" viewBox="0 0 24 24"><path d="M3 6.5A1.5 1.5 0 0 1 4.5 5h4.3l2 2.5h8.7A1.5 1.5 0 0 1 21 9v9a1.5 1.5 0 0 1-1.5 1.5h-15A1.5 1.5 0 0 1 3 18Z"/></symbol>
+  <symbol id="i-chart" viewBox="0 0 24 24"><path d="M4 4v16h16M8 16v-4M12.5 16V8M17 16v-6"/></symbol>
+  <symbol id="i-wave" viewBox="0 0 24 24"><path d="M2.5 12h4l2.5-7 4.5 14 2.5-7h5.5"/></symbol>
+  <symbol id="i-broom" viewBox="0 0 24 24"><path d="M19.5 4.5 12 12M8.5 10l5.5 5.5-3 4.5c-3 .5-6-.5-8-2.5 2-.5 3.5-1.5 4-3.5Z"/></symbol>
+  <symbol id="i-export" viewBox="0 0 24 24"><path d="M12 15V4M8 7.5 12 3.5l4 4M4.5 14v5A1.5 1.5 0 0 0 6 20.5h12a1.5 1.5 0 0 0 1.5-1.5v-5"/></symbol>
+  <symbol id="i-import" viewBox="0 0 24 24"><path d="M12 3.5V15M8 11.5l4 4 4-4M4.5 14v5A1.5 1.5 0 0 0 6 20.5h12a1.5 1.5 0 0 0 1.5-1.5v-5"/></symbol>
+  <symbol id="i-settings" viewBox="0 0 24 24"><path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2"/><circle cx="9" cy="17" r="2"/></symbol>
+  <symbol id="i-moon" viewBox="0 0 24 24"><path d="M20 14.5A8.5 8.5 0 0 1 9.5 4 8.5 8.5 0 1 0 20 14.5Z"/></symbol>
+  <symbol id="i-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2.5v2M12 19.5v2M2.5 12h2M19.5 12h2M5.3 5.3l1.4 1.4M17.3 17.3l1.4 1.4M5.3 18.7l1.4-1.4M17.3 6.7l1.4-1.4"/></symbol>
+  <symbol id="i-save" viewBox="0 0 24 24"><path d="M5 4h11l4 4v11a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V5a1 1 0 0 1 1-1ZM8 4v5h7V4M8 20v-6h8v6"/></symbol>
+  <symbol id="i-restore" viewBox="0 0 24 24"><path d="M4 12a8 8 0 1 1 2.5 5.8M4 6v6h6"/></symbol>
+  <symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="6.5"/><path d="m16 16 4.5 4.5"/></symbol>
+  <symbol id="i-user" viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4.5 20.5c.8-4 3.8-6 7.5-6s6.7 2 7.5 6"/></symbol>
+  <symbol id="i-doc" viewBox="0 0 24 24"><path d="M6 3.5h8l4.5 4.5v12.5H6ZM14 3.5V8h4.5M9 12.5h6M9 16h6"/></symbol>
+  <symbol id="i-x" viewBox="0 0 24 24"><path d="m6 6 12 12M18 6 6 18"/></symbol>
+  <symbol id="i-check" viewBox="0 0 24 24"><path d="m5 12.5 4.5 4.5L19 7.5"/></symbol>
+  <symbol id="i-warn" viewBox="0 0 24 24"><path d="M12 4 2.5 20h19ZM12 10v4.5M12 17.3v.2"/></symbol>
+  <symbol id="i-menu" viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16"/></symbol>
+  <symbol id="i-grid" viewBox="0 0 24 24"><path d="M4 4h6.5v6.5H4ZM13.5 4H20v6.5h-6.5ZM4 13.5h6.5V20H4ZM13.5 13.5H20V20h-6.5Z"/></symbol>
+  <symbol id="i-list" viewBox="0 0 24 24"><path d="M8.5 6.5H20M8.5 12H20M8.5 17.5H20M4 6.5h.5M4 12h.5M4 17.5h.5"/></symbol>
+  <symbol id="i-undo" viewBox="0 0 24 24"><path d="M8 5 4 9l4 4M4 9h10a5.5 5.5 0 0 1 0 11h-4"/></symbol>
+  <symbol id="i-eye" viewBox="0 0 24 24"><path d="M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12Z"/><circle cx="12" cy="12" r="2.8"/></symbol>
+  <symbol id="i-point" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M12 3v4M12 17v4M3 12h4M17 12h4"/></symbol>
+  <symbol id="i-range" viewBox="0 0 24 24"><path d="M4 4v16M20 4v16M8 12h8M10 9.5 7.5 12l2.5 2.5M14 9.5l2.5 2.5-2.5 2.5"/></symbol>
+  <symbol id="i-trash" viewBox="0 0 24 24"><path d="M4 7h16M9 7V4.5h6V7M6 7l1 13h10l1-13M10 11v5.5M14 11v5.5"/></symbol>
+  <symbol id="i-tag" viewBox="0 0 24 24"><path d="M3.5 4.5v7l9 9 7.5-7.5-9-9ZM8 8.5v.1"/></symbol>
+  <symbol id="i-edit" viewBox="0 0 24 24"><path d="m4 20 1-4.5L16 4.5l3.5 3.5L8.5 19ZM14 6.5 17.5 10"/></symbol>
+  <symbol id="i-box" viewBox="0 0 24 24"><path d="M4 7.5 12 3.5l8 4v9l-8 4-8-4ZM4 7.5l8 4 8-4M12 11.5v9"/></symbol>
+  <symbol id="i-copy" viewBox="0 0 24 24"><path d="M9 9h11v11H9ZM5.5 15H4V4h11v1.5"/></symbol>
+  <symbol id="i-spiral" viewBox="0 0 24 24"><ellipse cx="12" cy="12" rx="9" ry="4.5" transform="rotate(-45 12 12)"/><path d="M4 20 20 4"/></symbol>
+  <symbol id="i-scale" viewBox="0 0 24 24"><path d="M12 4v16M7 20h10M5 7h14M5 7l-2.5 6h5ZM19 7l-2.5 6h5Z"/></symbol>
+  <symbol id="i-spectrum" viewBox="0 0 24 24"><path d="M3 20h18M4 17c3 0 3-11 5.5-11S12 17 14 17s2-6 3.5-6 1.5 6 3 6"/></symbol>
+  <symbol id="i-home" viewBox="0 0 24 24"><path d="M4 11 12 4l8 7M6 9.5V20h12V9.5"/></symbol>
+  <symbol id="i-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><path d="M12 7v5l3.5 2"/></symbol>
+  <symbol id="i-grip" viewBox="0 0 24 24"><path d="M3.5 6h17v12h-17ZM8.5 6v12M15.5 6v12"/></symbol>
+</svg>
+<a class="skip-link" href="#content">Saltar al contenido</a>
 <div id="app">
   <!-- HEADER -->
   <header id="header">
     <button class="mobile-menu-btn" id="hamburger"
-      onclick="App.toggleSidebar()" aria-label="Menú lateral" title="Menú lateral">☰</button>
-    <div class="logo" onclick="App.goHome()">
-      <div class="logo-icon">♥</div>
+      onclick="App.toggleSidebar()" aria-label="Menú lateral" aria-controls="sidebar" aria-expanded="false"><svg class="ico" aria-hidden="true"><use href="#i-menu"/></svg></button>
+    <button type="button" class="logo" onclick="App.goHome()" aria-label="HRV Studio, ir a la biblioteca">
+      <span class="logo-icon"><svg class="ico" aria-hidden="true"><use href="#i-wave"/></svg></span>
       <span class="logo-text syne">HRV<span>Studio</span></span>
-    </div>
-    <nav class="header-nav">
-      <button class="nav-btn active" onclick="App.switchView('library')" data-view="library">📁<span class="nav-label"> Biblioteca</span></button>
-      <button class="nav-btn" onclick="App.switchView('analyze')" data-view="analyze">📊<span class="nav-label"> Analizar</span></button>
-      <button class="nav-btn" onclick="App.switchView('clean')" data-view="clean">🧹<span class="nav-label"> Limpiar</span></button>
-      <button class="nav-btn" onclick="App.switchView('export')" data-view="export">📤<span class="nav-label"> Exportar</span></button>
-      <button class="nav-btn" onclick="App.switchView('settings')" data-view="settings">⚙️<span class="nav-label"> Ajustes</span></button>
+    </button>
+    <nav class="header-nav" aria-label="Secciones">
+      <button class="nav-btn active" onclick="App.switchView('library')" data-view="library" aria-current="page"><svg class="ico" aria-hidden="true"><use href="#i-folder"/></svg><span class="nav-label">Biblioteca</span></button>
+      <button class="nav-btn" onclick="App.switchView('analyze')" data-view="analyze"><svg class="ico" aria-hidden="true"><use href="#i-chart"/></svg><span class="nav-label">Analizar</span></button>
+      <button class="nav-btn" onclick="App.switchView('clean')" data-view="clean"><svg class="ico" aria-hidden="true"><use href="#i-broom"/></svg><span class="nav-label">Limpiar</span></button>
+      <button class="nav-btn" onclick="App.switchView('export')" data-view="export"><svg class="ico" aria-hidden="true"><use href="#i-export"/></svg><span class="nav-label">Exportar</span></button>
+      <button class="nav-btn" onclick="App.switchView('settings')" data-view="settings"><svg class="ico" aria-hidden="true"><use href="#i-settings"/></svg><span class="nav-label">Ajustes</span></button>
     </nav>
     <div class="header-spacer"></div>
     <div class="header-actions">
       <button class="btn btn-primary btn-sm" onclick="UI.openImport()">+ Importar</button>
-      <button class="icon-btn tooltip" data-tip="Modo claro/oscuro" onclick="App.toggleTheme()">🌙</button>
-      <button class="icon-btn tooltip" data-tip="Backup completo" onclick="IO.exportBackup()">💾</button>
-      <button class="icon-btn tooltip" data-tip="Restaurar backup" onclick="IO.importBackup()">📂</button>
+      <button class="icon-btn tooltip" id="themeBtn" data-tip="Modo claro/oscuro" aria-label="Cambiar entre modo claro y oscuro" onclick="App.toggleTheme()"><svg class="ico" aria-hidden="true"><use href="#i-moon"/></svg></button>
+      <button class="icon-btn tooltip" data-tip="Descargar copia de seguridad" aria-label="Descargar copia de seguridad" onclick="IO.exportBackup()"><svg class="ico" aria-hidden="true"><use href="#i-save"/></svg></button>
+      <button class="icon-btn tooltip" data-tip="Restaurar una copia" aria-label="Restaurar una copia de seguridad" onclick="IO.importBackup()"><svg class="ico" aria-hidden="true"><use href="#i-restore"/></svg></button>
     </div>
   </header>
 
   <!-- MAIN BODY -->
   <div id="main-body">
     <!-- SIDEBAR -->
-    <aside id="sidebar">
+    <aside id="sidebar" aria-label="Carpetas, etiquetas y búsqueda">
       <div class="sidebar-section">
         <div class="search-box">
-          <span style="color:var(--text-muted);font-size:14px">🔍</span>
-          <input type="text" id="searchInput" placeholder="Buscar grabaciones..." oninput="App.filterRecordings()">
+          <svg class="ico" aria-hidden="true"><use href="#i-search"/></svg>
+          <input type="search" id="searchInput" placeholder="Buscar grabaciones" aria-label="Buscar grabaciones" oninput="App.filterRecordings()">
         </div>
       </div>
       <div class="sidebar-scroll">
@@ -61,12 +102,11 @@
         <div class="sidebar-section">
           <div class="sidebar-section-title">Etiquetas</div>
           <div id="sidebarTags" style="display:flex;flex-wrap:wrap;gap:4px;margin-bottom:6px"></div>
-          <button class="btn btn-secondary btn-sm btn-full" onclick="UI.openTagManager()">+ Gestionar etiquetas</button>
+          <button class="btn btn-secondary btn-sm btn-full" onclick="UI.openTagManager()">Gestionar etiquetas</button>
         </div>
         <div class="sidebar-section">
           <div class="sidebar-section-title" style="margin-bottom:4px">Almacenamiento</div>
-          <div style="font-size:11px;color:var(--text-dim);margin-bottom:4px" id="storageInfo">0 grabaciones</div>
-          <div class="progress-bar"><div class="progress-fill" id="storageBar" style="width:0%"></div></div>
+          <div class="side-note" id="storageInfo">0 grabaciones</div>
         </div>
       </div>
     </aside>
@@ -77,23 +117,23 @@
       <!-- LIBRARY VIEW -->
       <div class="view active" id="view-library">
         <div class="library-toolbar">
-          <h2 class="syne">Biblioteca de Grabaciones</h2>
+          <h2 class="syne">Biblioteca de grabaciones</h2>
           <div style="flex:1"></div>
           <div class="tag-filter" id="tagFilterBar"></div>
           <div class="view-toggle">
-            <button class="vt-btn active" id="gridViewBtn" onclick="App.setLibraryView('grid')">⊞</button>
-            <button class="vt-btn" id="listViewBtn" onclick="App.setLibraryView('list')">≡</button>
+            <button class="vt-btn active" id="gridViewBtn" aria-label="Ver como tarjetas" aria-pressed="true" onclick="App.setLibraryView('grid')"><svg class="ico" aria-hidden="true"><use href="#i-grid"/></svg></button>
+            <button class="vt-btn" id="listViewBtn" aria-label="Ver como lista" aria-pressed="false" onclick="App.setLibraryView('list')"><svg class="ico" aria-hidden="true"><use href="#i-list"/></svg></button>
           </div>
-          <select class="form-select hide-mobile" style="width:auto;font-size:12px" onchange="App.sortRecordings(this.value)">
+          <select class="form-select sort-select" aria-label="Ordenar grabaciones" onchange="App.sortRecordings(this.value)">
             <option value="date-desc">Más recientes</option>
-            <option value="date-asc">Más antiguos</option>
+            <option value="date-asc">Más antiguas</option>
             <option value="name-asc">Nombre A-Z</option>
-            <option value="sdnn-desc">SDNN Mayor</option>
+            <option value="sdnn-desc">Mayor SDNN</option>
           </select>
         </div>
         <div id="libraryGrid" class="library-grid"></div>
         <div id="libraryList" class="library-list" style="display:none">
-          <div class="recording-row" style="font-size:11px;color:var(--text-muted);border-bottom:1px solid var(--border);cursor:default;background:var(--surface)">
+          <div class="recording-row recording-row-head" aria-hidden="true">
             <span class="rr-name">NOMBRE</span>
             <span class="rr-patient">PACIENTE</span>
             <span class="rr-date">FECHA</span>
@@ -113,18 +153,18 @@
           </div>
           <div style="flex:1"></div>
           <div style="display:flex;gap:6px;align-items:center" id="analyzeHeaderActions">
-            <button class="btn btn-secondary btn-sm" onclick="UI.openMetadataModal()">👤 Metadatos</button>
-            <button class="btn btn-secondary btn-sm" onclick="App.switchView('clean')">🧹 Limpiar datos</button>
-            <button class="btn btn-primary btn-sm" onclick="UI.openReportModal()">📄 Generar reporte</button>
+            <button class="btn btn-secondary btn-sm" onclick="UI.openMetadataModal()"><svg class="ico" aria-hidden="true"><use href="#i-user"/></svg> Metadatos</button>
+            <button class="btn btn-secondary btn-sm" onclick="App.switchView('clean')"><svg class="ico" aria-hidden="true"><use href="#i-broom"/></svg> Limpiar datos</button>
+            <button class="btn btn-primary btn-sm" onclick="UI.openReportModal()"><svg class="ico" aria-hidden="true"><use href="#i-doc"/></svg> Generar reporte</button>
           </div>
         </div>
         <!-- Mobile-only tab bar: Métricas / Gráficos -->
         <div class="mobile-section-tabs" id="analyzeTabBar">
           <button class="mst-btn active" data-tab="metrics" onclick="App.switchAnalyzeTab('metrics')">
-            <span class="mst-icon">📊</span>Estadísticos
+            <span class="mst-icon"><svg class="ico" aria-hidden="true"><use href="#i-chart"/></svg></span>Métricas
           </button>
           <button class="mst-btn" data-tab="charts" onclick="App.switchAnalyzeTab('charts')">
-            <span class="mst-icon">📈</span>Gráficos
+            <span class="mst-icon"><svg class="ico" aria-hidden="true"><use href="#i-wave"/></svg></span>Gráficos
           </button>
         </div>
 
@@ -133,7 +173,7 @@
             <div id="windowsPanelContainer"></div>
             <div id="mainMetricsContainer">
               <div class="empty-state" style="padding:30px 20px">
-                <div class="empty-state-icon">📊</div>
+                <div class="empty-state-icon"><svg class="ico" aria-hidden="true"><use href="#i-chart"/></svg></div>
                 <div class="empty-state-title">Sin métricas</div>
                 <div class="empty-state-sub">Selecciona una grabación</div>
               </div>
@@ -141,10 +181,13 @@
           </div>
           <div class="analyze-center" id="analyzeCenter">
             <div class="empty-state">
-              <div class="empty-state-icon" style="font-size:50px">💓</div>
-              <div class="empty-state-title">HRV Studio</div>
-              <div class="empty-state-sub">Importa o selecciona una grabación para comenzar el análisis</div>
-              <button class="btn btn-primary" onclick="UI.openImport()">+ Importar grabación</button>
+              <div class="empty-state-icon"><svg class="ico" aria-hidden="true"><use href="#i-wave"/></svg></div>
+              <div class="empty-state-title">Elige una grabación</div>
+              <div class="empty-state-sub">Ábrela desde la biblioteca, importa un archivo o prueba con el registro de ejemplo.</div>
+              <div class="empty-actions">
+                <button class="btn btn-primary" onclick="UI.openImport()">Importar grabación</button>
+                <button class="btn btn-secondary" onclick="App.loadExample()">Usar el registro de ejemplo</button>
+              </div>
             </div>
             <!-- Dynamic content rendered by UI.renderAnalysisCenter() -->
           </div>
@@ -157,10 +200,10 @@
         <!-- Mobile-only tab bar: Herramientas / Gráfico -->
         <div class="mobile-section-tabs" id="cleanTabBar">
           <button class="mst-btn active" data-tab="tools" onclick="App.switchCleanTab('tools')">
-            <span class="mst-icon">🧹</span>Herramientas
+            <span class="mst-icon"><svg class="ico" aria-hidden="true"><use href="#i-broom"/></svg></span>Herramientas
           </button>
           <button class="mst-btn" data-tab="chart" onclick="App.switchCleanTab('chart')">
-            <span class="mst-icon">📉</span>Gráfico RR
+            <span class="mst-icon"><svg class="ico" aria-hidden="true"><use href="#i-wave"/></svg></span>Gráfico RR
           </button>
         </div>
 
@@ -168,120 +211,127 @@
           <div class="clean-tools">
             <div style="padding:12px 14px;border-bottom:1px solid var(--border);font-family:'Syne',sans-serif;font-weight:700;font-size:14px">Herramientas de limpieza</div>
             <div class="tool-section">
-              <div class="tool-section-title">Estadísticas de limpieza</div>
+              <div class="tool-section-title">Estado de la señal</div>
               <div class="clean-stats">
                 <div class="cs-item"><div class="cs-val" id="cleanTotal">0</div><div class="cs-label">Total</div></div>
-                <div class="cs-item"><div class="cs-val" id="cleanRemoved" style="color:var(--error)">0</div><div class="cs-label">Removidos</div></div>
+                <div class="cs-item"><div class="cs-val" id="cleanRemoved" style="color:var(--error)">0</div><div class="cs-label">Quitados</div></div>
                 <div class="cs-item"><div class="cs-val" id="cleanPct" style="color:var(--success)">100%</div><div class="cs-label">Válidos</div></div>
               </div>
             </div>
             <div class="tool-section">
-              <div class="tool-section-title">Filtro por umbral <span class="mi-info" data-clean="threshold">i</span></div>
+              <div class="tool-section-title">Filtro por umbral <button type="button" class="mi-info" data-clean="threshold" aria-label="Qué hace: Filtro por umbral">i</button></div>
               <div class="form-group">
-                <label class="form-label">Mínimo (ms)</label>
+                <label class="form-label" for="threshMin">Mínimo (ms)</label>
                 <input type="number" class="form-input" id="threshMin" value="300" placeholder="300">
               </div>
               <div class="form-group">
-                <label class="form-label">Máximo (ms)</label>
+                <label class="form-label" for="threshMax">Máximo (ms)</label>
                 <input type="number" class="form-input" id="threshMax" value="2000" placeholder="2000">
               </div>
               <button class="btn btn-secondary btn-sm btn-full" onclick="Clean.applyThreshold()">Aplicar umbral</button>
             </div>
             <div class="tool-section">
-              <div class="tool-section-title">Filtro estadístico <span class="mi-info" data-clean="sdFilter">i</span></div>
+              <div class="tool-section-title">Filtro por desviación estándar <button type="button" class="mi-info" data-clean="sdFilter" aria-label="Qué hace: Filtro por desviación estándar">i</button></div>
               <div class="form-group">
-                <label class="form-label">Desviaciones estándar</label>
+                <label class="form-label" for="sdFilter">Desviaciones estándar</label>
                 <div class="range-row">
                   <input type="range" min="1" max="5" step="0.1" value="2.5" id="sdFilter" oninput="document.getElementById('sdFilterVal').textContent=this.value">
                   <span class="range-val" id="sdFilterVal">2.5</span>
                 </div>
               </div>
-              <button class="btn btn-secondary btn-sm btn-full" onclick="Clean.applySDFilter()">Filtrar por SD</button>
+              <button class="btn btn-secondary btn-sm btn-full" onclick="Clean.applySDFilter()">Aplicar filtro</button>
             </div>
             
             <div class="tool-section">
-              <div class="tool-section-title">Diferencias sucesivas <span class="mi-info" data-clean="diffFilter">i</span></div>
+              <div class="tool-section-title">Diferencias sucesivas <button type="button" class="mi-info" data-clean="diffFilter" aria-label="Qué hace: Diferencias sucesivas">i</button></div>
               <div class="form-group">
-                <label class="form-label">Umbral de diferencia (ms)</label>
+                <label class="form-label" for="diffThresh">Umbral de diferencia (ms)</label>
                 <input type="number" class="form-input" id="diffThresh" value="200" placeholder="200">
               </div>
-              <button class="btn btn-secondary btn-sm btn-full" onclick="Clean.applyDiffFilter()">Filtrar por diferencia</button>
+              <button class="btn btn-secondary btn-sm btn-full" onclick="Clean.applyDiffFilter()">Aplicar filtro</button>
             </div>
             
             <div class="tool-section">
-              <div class="tool-section-title">Filtro Malik (adaptativo) <span class="mi-info" data-clean="malik">i</span></div>
+              <div class="tool-section-title">Filtro de Malik <button type="button" class="mi-info" data-clean="malik" aria-label="Qué hace: Filtro de Malik">i</button></div>
               <div class="form-group">
-                <label class="form-label">Umbral relativo (% del RR previo)</label>
+                <label class="form-label" for="malikThresh">Cambio máximo respecto del RR previo</label>
                 <div class="range-row">
                   <input type="range" min="5" max="50" step="5" value="20" id="malikThresh"
                     oninput="document.getElementById('malikThreshVal').textContent=this.value+'%'">
                   <span class="range-val" id="malikThreshVal">20%</span>
                 </div>
               </div>
-              <button class="btn btn-secondary btn-sm btn-full" onclick="Clean.applyMalikFilter()">Filtrar (Malik)</button>
+              <button class="btn btn-secondary btn-sm btn-full" onclick="Clean.applyMalikFilter()">Aplicar filtro</button>
             </div>
             
             <div class="tool-section">
-              <div class="tool-section-title">Filtro Cociente (Karlsson) <span class="mi-info" data-clean="quotient">i</span></div>
+              <div class="tool-section-title">Filtro de cociente <button type="button" class="mi-info" data-clean="quotient" aria-label="Qué hace: Filtro de cociente">i</button></div>
               <div class="form-group">
-                <label class="form-label">Tolerancia ±%</label>
+                <label class="form-label" for="quotientThresh">Tolerancia</label>
                 <div class="range-row">
                   <input type="range" min="5" max="50" step="5" value="20" id="quotientThresh"
                     oninput="document.getElementById('quotientThreshVal').textContent=this.value+'%'">
                   <span class="range-val" id="quotientThreshVal">20%</span>
                 </div>
               </div>
-              <button class="btn btn-secondary btn-sm btn-full" onclick="Clean.applyQuotientFilter()">Filtrar (Cociente)</button>
+              <button class="btn btn-secondary btn-sm btn-full" onclick="Clean.applyQuotientFilter()">Aplicar filtro</button>
             </div>
             
             <div class="tool-section">
-              <div class="tool-section-title">Detrend (eliminar tendencia) <span class="mi-info" data-clean="detrend">i</span></div>
+              <div class="tool-section-title">Quitar tendencia <button type="button" class="mi-info" data-clean="detrend" aria-label="Qué hace: Quitar tendencia">i</button></div>
               <div style="font-size:11px;color:var(--text-dim);margin-bottom:8px">
-                Elimina la deriva lenta de la señal RR preservando los valores medios.
+                Resta la deriva lineal y conserva la media.
               </div>
-              <button class="btn btn-secondary btn-sm btn-full" onclick="Clean.detrendLinear()">Detrend lineal</button>
+              <button class="btn btn-secondary btn-sm btn-full" onclick="Clean.detrendLinear()">Quitar tendencia lineal</button>
             </div>
             <div class="tool-section">
-              <div class="tool-section-title">Suavizado (media móvil) <span class="mi-info" data-clean="smooth">i</span></div>
+              <div class="tool-section-title">Suavizado (media móvil) <button type="button" class="mi-info" data-clean="smooth" aria-label="Qué hace: Suavizado (media móvil)">i</button></div>
               <div class="form-group">
-                <label class="form-label">Semivergencia ±latidos</label>
+                <label class="form-label" for="smoothWin">Latidos a cada lado</label>
                 <input type="number" class="form-input" id="smoothWin" value="2" min="1" max="20">
               </div>
               <button class="btn btn-secondary btn-sm btn-full" onclick="Clean.applyMovingAvgSmooth()">Aplicar suavizado</button>
             </div>
             
             <div class="tool-section">
-              <div class="tool-section-title">Interpolación <span class="mi-info" data-clean="interpolation">i</span></div>
+              <div class="tool-section-title">Interpolación <button type="button" class="mi-info" data-clean="interpolation" aria-label="Qué hace: Interpolación">i</button></div>
               <div class="form-group">
-                <label class="form-label">Método</label>
+                <label class="form-label" for="interpMethod">Método</label>
                 <select class="form-select" id="interpMethod">
                   <option value="linear">Lineal</option>
                   <option value="cubic">Cúbica</option>
                   <option value="mean">Media local</option>
                 </select>
               </div>
-              <button class="btn btn-success btn-sm btn-full" onclick="Clean.interpolateRemoved()">Interpolar removidos</button>
+              <button class="btn btn-success btn-sm btn-full" onclick="Clean.interpolateRemoved()">Interpolar latidos quitados</button>
             </div>
             <div class="tool-section">
               <div class="tool-section-title">Acciones</div>
               <div style="display:flex;flex-direction:column;gap:6px">
-                <button class="btn btn-secondary btn-sm btn-full" onclick="Clean.undoLast()">↩ Deshacer último</button>
-                <button class="btn btn-secondary btn-sm btn-full" onclick="Clean.resetAll()">🔄 Resetear todo</button>
-                <button class="btn btn-primary btn-sm btn-full" onclick="Clean.saveClean()">💾 Guardar limpio</button>
+                <button class="btn btn-secondary btn-sm btn-full" onclick="Clean.undoLast()"><svg class="ico" aria-hidden="true"><use href="#i-undo"/></svg> Deshacer</button>
+                <button class="btn btn-secondary btn-sm btn-full" onclick="Clean.resetAll()"><svg class="ico" aria-hidden="true"><use href="#i-restore"/></svg> Volver al original</button>
+                <button class="btn btn-primary btn-sm btn-full" onclick="Clean.saveClean()"><svg class="ico" aria-hidden="true"><use href="#i-save"/></svg> Guardar señal limpia</button>
               </div>
             </div>
           </div>
           <div class="clean-main">
             <div style="padding:10px 14px;border-bottom:1px solid var(--border);display:flex;align-items:center;gap:8px;background:var(--surface);flex-shrink:0">
               <span style="font-size:12px;font-weight:600;color:var(--text-dim)">Modo:</span>
-              <button class="btn btn-secondary btn-sm" id="cleanModeView" onclick="Clean.setMode('view')" style="border-color:var(--accent);color:var(--accent)">👁 Vista</button>
-              <button class="btn btn-secondary btn-sm" id="cleanModeSelect" onclick="Clean.setMode('select')">✂️ Seleccionar</button>
-              <button class="btn btn-secondary btn-sm" id="cleanModeRange" onclick="Clean.setMode('range')">📐 Rango</button>
+              <button class="btn btn-secondary btn-sm" id="cleanModeView" onclick="Clean.setMode('view')" aria-pressed="true"><svg class="ico" aria-hidden="true"><use href="#i-eye"/></svg> Ver</button>
+              <button class="btn btn-secondary btn-sm" id="cleanModeSelect" onclick="Clean.setMode('select')" aria-pressed="false"><svg class="ico" aria-hidden="true"><use href="#i-point"/></svg> Punto</button>
+              <button class="btn btn-secondary btn-sm" id="cleanModeRange" onclick="Clean.setMode('range')" aria-pressed="false"><svg class="ico" aria-hidden="true"><use href="#i-range"/></svg> Rango</button>
               <div style="flex:1"></div>
-              <span style="font-size:11px;color:var(--text-muted)" id="cleanModeHelp">Haz clic en puntos para eliminarlos</span>
+              <span style="font-size:11px;color:var(--text-muted)" id="cleanModeHelp">Solo mirar: el gráfico no se modifica</span>
             </div>
             <div class="clean-chart-area">
-              <canvas id="cleanChart"></canvas>
+              <canvas id="cleanChart" role="img" aria-label="Tacograma de la señal en limpieza"></canvas>
+              <div class="empty-state" id="cleanEmpty" hidden>
+                <svg class="ico ico-xl" aria-hidden="true"><use href="#i-broom"/></svg>
+                <div class="empty-state-title">No hay una grabación abierta</div>
+                <div class="empty-state-sub">Abre una desde la biblioteca para limpiarla.</div>
+                <div class="empty-actions"><button class="btn btn-primary" onclick="App.switchView('library')">Ir a la biblioteca</button>
+                <button class="btn btn-secondary" onclick="App.loadExample()">Usar el registro de ejemplo</button></div>
+              </div>
             </div>
           </div>
         </div>
@@ -291,115 +341,114 @@
       <div class="view" id="view-export">
         <div style="padding-bottom:16px">
           <h2 class="syne" style="font-size:18px;font-weight:700;margin-bottom:4px">Exportar datos</h2>
-          <p style="font-size:13px;color:var(--text-dim)" id="exportRecordingName">Selecciona una grabación en la biblioteca primero</p>
+          <p style="font-size:13px;color:var(--text-dim)" id="exportRecordingName">Primero abre una grabación desde la biblioteca</p>
         </div>
         <div class="tabs" style="padding:0;margin-bottom:20px">
           <button class="tab-btn active" onclick="UI.switchExportTab('single',this)">Grabación actual</button>
-          <button class="tab-btn" onclick="UI.switchExportTab('batch',this)">Exportación en lote</button>
-          <button class="tab-btn" onclick="UI.switchExportTab('backup',this)">Backup del sistema</button>
+          <button class="tab-btn" onclick="UI.switchExportTab('batch',this)">Varias grabaciones</button>
+          <button class="tab-btn" onclick="UI.switchExportTab('backup',this)">Copia de seguridad</button>
         </div>
         <div id="exportTabSingle" class="tab-content active">
           <div class="export-grid" id="exportCards"></div>
         </div>
         <div id="exportTabBatch" class="tab-content">
           <div style="max-width:580px">
-            <p style="font-size:13px;color:var(--text-dim);margin-bottom:14px">Exporta grabaciones con filtros avanzados</p>
+            <p style="font-size:13px;color:var(--text-dim);margin-bottom:14px">Reúne varias grabaciones en un solo archivo.</p>
 
             <div class="form-group">
-              <label class="form-label">Modo de selección</label>
+              <label class="form-label" for="batchMode">Qué grabaciones</label>
               <select class="form-select" id="batchMode" onchange="UI.updateBatchFilters()">
                 <option value="all">Todas las grabaciones</option>
                 <option value="folder">Por carpeta</option>
-                <option value="individual">Selección individual</option>
-                <option value="filter">Filtros avanzados</option>
+                <option value="individual">Elegir una por una</option>
+                <option value="filter">Filtrar</option>
               </select>
             </div>
 
             <!-- Carpeta -->
             <div id="batchFolderGroup" class="form-group" style="display:none">
-              <label class="form-label">Carpeta</label>
+              <label class="form-label" for="batchFolder">Carpeta</label>
               <select class="form-select" id="batchFolder" onchange="UI._updateBatchPreview()"></select>
             </div>
 
             <!-- Selección individual -->
             <div id="batchIndividualGroup" style="display:none;margin-bottom:10px">
-              <label class="form-label" style="display:block;margin-bottom:4px">Haz clic para seleccionar (múltiple)</label>
-              <div id="batchRecordingList" style="max-height:180px;overflow-y:auto;border:1px solid var(--border);border-radius:8px;background:var(--card)"></div>
+              <div class="form-label" id="batchListLabel">Marca las que quieras</div>
+              <div id="batchRecordingList" role="group" aria-labelledby="batchListLabel" style="max-height:180px;overflow-y:auto;border:1px solid var(--border);border-radius:8px;background:var(--card)"></div>
             </div>
 
             <!-- Filtros avanzados -->
             <div id="batchFilterGroup" style="display:none">
-              <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px">
+              <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:10px">
                 <div class="form-group">
-                  <label class="form-label">Sexo biológico</label>
+                  <label class="form-label" for="batchSex">Sexo biológico</label>
                   <select class="form-select" id="batchSex" onchange="UI._updateBatchPreview()">
                     <option value="">Todos</option><option value="M">Masculino</option><option value="F">Femenino</option>
                   </select>
                 </div>
                 <div class="form-group">
-                  <label class="form-label">Etiqueta</label>
+                  <label class="form-label" for="batchTagFilter">Etiqueta</label>
                   <select class="form-select" id="batchTagFilter" onchange="UI._updateBatchPreview()">
                     <option value="">Cualquiera</option>
                   </select>
                 </div>
                 <div class="form-group">
-                  <label class="form-label">Carpeta</label>
+                  <label class="form-label" for="batchFilterFolder">Carpeta</label>
                   <select class="form-select" id="batchFilterFolder" onchange="UI._updateBatchPreview()">
                     <option value="">Todas</option>
                   </select>
                 </div>
                 <div class="form-group">
-                  <label class="form-label">N latidos mínimo</label>
+                  <label class="form-label" for="batchBeatsMin">Mínimo de latidos</label>
                   <input type="number" class="form-input" id="batchBeatsMin" placeholder="Sin límite" onchange="UI._updateBatchPreview()">
                 </div>
                 <div class="form-group">
-                  <label class="form-label">Fecha desde</label>
+                  <label class="form-label" for="batchDateFrom">Fecha desde</label>
                   <input type="date" class="form-input" id="batchDateFrom" onchange="UI._updateBatchPreview()">
                 </div>
                 <div class="form-group">
-                  <label class="form-label">Fecha hasta</label>
+                  <label class="form-label" for="batchDateTo">Fecha hasta</label>
                   <input type="date" class="form-input" id="batchDateTo" onchange="UI._updateBatchPreview()">
                 </div>
                 <div class="form-group">
-                  <label class="form-label">SDNN mínimo (ms)</label>
+                  <label class="form-label" for="batchSdnnMin">SDNN mínimo (ms)</label>
                   <input type="number" class="form-input" id="batchSdnnMin" placeholder="Sin límite" onchange="UI._updateBatchPreview()">
                 </div>
                 <div class="form-group">
-                  <label class="form-label">SDNN máximo (ms)</label>
+                  <label class="form-label" for="batchSdnnMax">SDNN máximo (ms)</label>
                   <input type="number" class="form-input" id="batchSdnnMax" placeholder="Sin límite" onchange="UI._updateBatchPreview()">
                 </div>
               </div>
             </div>
 
             <div class="form-group">
-              <label class="form-label">Formato de exportación</label>
+              <label class="form-label" for="batchFormat">Formato de exportación</label>
               <select class="form-select" id="batchFormat">
-                <option value="csv">CSV resumen — métricas clave (1 fila por grabación)</option>
-                <option value="csv_full">CSV completo — todas las métricas y ventanas</option>
-                <option value="json">JSON — datos completos con metadatos</option>
+                <option value="csv">CSV: una fila por grabación y por ventana, con métricas y metadatos</option>
+                <option value="json">JSON: series RR, métricas, ventanas y metadatos</option>
               </select>
             </div>
 
             <div id="batchPreview" style="font-size:12px;color:var(--text-muted);margin-bottom:10px;padding:5px 10px;background:var(--card);border-radius:6px;border:1px solid var(--border)">
               Cargando…
             </div>
-            <button class="btn btn-primary" onclick="IO.exportBatch()">📦 Exportar lote</button>
+            <button class="btn btn-primary" onclick="IO.exportBatch()">Exportar grabaciones</button>
           </div>
         </div>
         <div id="exportTabBackup" class="tab-content">
           <div style="max-width:500px">
             <div class="export-card" style="margin-bottom:10px;text-align:left;cursor:default">
               <div style="display:flex;gap:12px;align-items:center">
-                <span style="font-size:28px">💾</span>
+                <svg class="ico ico-lg" aria-hidden="true"><use href="#i-save"/></svg>
                 <div>
-                  <div style="font-weight:600;font-size:14px;margin-bottom:4px">Backup completo de IndexedDB</div>
-                  <div style="font-size:12px;color:var(--text-dim)">Exporta todas las grabaciones, carpetas, etiquetas y configuración en formato JSON</div>
+                  <div style="font-weight:600;font-size:14px;margin-bottom:4px">Copia de seguridad completa</div>
+                  <div style="font-size:12px;color:var(--text-dim)">Un archivo JSON con tus grabaciones, carpetas, etiquetas y ajustes. Guárdala si vas a borrar los datos del navegador o cambiar de equipo. Al restaurar, la copia reemplaza lo que haya aquí.</div>
                 </div>
               </div>
             </div>
             <div style="display:flex;gap:8px;margin-top:12px">
-              <button class="btn btn-primary" onclick="IO.exportBackup()">⬇ Descargar backup</button>
-              <button class="btn btn-secondary" onclick="IO.importBackup()">⬆ Restaurar backup</button>
+              <button class="btn btn-primary" onclick="IO.exportBackup()">Descargar copia</button>
+              <button class="btn btn-secondary" onclick="IO.importBackup()">Restaurar copia</button>
             </div>
           </div>
         </div>
@@ -412,69 +461,54 @@
           <div class="settings-group-title">Apariencia</div>
           <div class="settings-item">
             <div><div class="si-label">Tema oscuro</div><div class="si-sub">Alterna entre modo claro y oscuro</div></div>
-            <div class="toggle on" id="themeToggle" onclick="App.toggleTheme()"></div>
-          </div>
-          <div class="settings-item">
-            <div><div class="si-label">Unidades de RR</div><div class="si-sub">Unidad preferida para mostrar intervalos</div></div>
-            <select class="form-select" style="width:100px" id="rrUnitSetting" onchange="App.saveSetting('rrUnit',this.value)">
-              <option value="ms">ms</option>
-              <option value="s">s</option>
-            </select>
+            <button type="button" class="toggle on" id="themeToggle" role="switch" aria-checked="true" aria-label="Tema oscuro" onclick="App.toggleTheme()"></button>
           </div>
         </div>
         <div class="settings-group">
           <div class="settings-group-title">Análisis HRV</div>
           <div class="settings-item">
-            <div><div class="si-label">Banda VLF</div><div class="si-sub">Frecuencia de banda VLF (Hz)</div></div>
+            <div><div class="si-label">Banda VLF</div><div class="si-sub">Límites en Hz</div></div>
             <div style="display:flex;gap:4px;align-items:center">
-              <input type="number" class="form-input" style="width:70px" id="vlfMin" value="0.003" step="0.001" onchange="App.updateHRVSetting('vlfMin', this.value)">
-            <span style="font-size:12px;color:var(--text-muted)">–</span>
-            <input type="number" class="form-input" style="width:70px" id="vlfMax" value="0.04" step="0.001" onchange="App.updateHRVSetting('vlfMax', this.value)">
+              <input type="number" class="form-input" style="width:70px" id="vlfMin" min="0" aria-label="Banda VLF, límite inferior en Hz" value="0.003" step="0.001" onchange="App.updateHRVSetting('vlfMin', this.value)">
+            <span aria-hidden="true">a</span>
+            <input type="number" class="form-input" style="width:70px" id="vlfMax" min="0" aria-label="Banda VLF, límite superior en Hz" value="0.04" step="0.001" onchange="App.updateHRVSetting('vlfMax', this.value)">
             </div>
           </div>
           <div class="settings-item">
-            <div><div class="si-label">Banda LF</div><div class="si-sub">Frecuencia de banda LF (Hz)</div></div>
+            <div><div class="si-label">Banda LF</div><div class="si-sub">Límites en Hz</div></div>
             <div style="display:flex;gap:4px;align-items:center">
-              <input type="number" class="form-input" style="width:70px" id="lfMin" value="0.04" step="0.01" onchange="App.updateHRVSetting('lfMin', this.value)">
-            <span style="font-size:12px;color:var(--text-muted)">–</span>
-            <input type="number" class="form-input" style="width:70px" id="lfMax" value="0.15" step="0.01" onchange="App.updateHRVSetting('lfMax', this.value)">
+              <input type="number" class="form-input" style="width:70px" id="lfMin" min="0" aria-label="Banda LF, límite inferior en Hz" value="0.04" step="0.01" onchange="App.updateHRVSetting('lfMin', this.value)">
+            <span aria-hidden="true">a</span>
+            <input type="number" class="form-input" style="width:70px" id="lfMax" min="0" aria-label="Banda LF, límite superior en Hz" value="0.15" step="0.01" onchange="App.updateHRVSetting('lfMax', this.value)">
             </div>
           </div>
           <div class="settings-item">
-            <div><div class="si-label">Banda HF</div><div class="si-sub">Frecuencia de banda HF (Hz)</div></div>
+            <div><div class="si-label">Banda HF</div><div class="si-sub">Límites en Hz</div></div>
             <div style="display:flex;gap:4px;align-items:center">
-              <input type="number" class="form-input" style="width:70px" id="hfMin" value="0.15" step="0.01" onchange="App.updateHRVSetting('hfMin', this.value)">
-            <span style="font-size:12px;color:var(--text-muted)">–</span>
-            <input type="number" class="form-input" style="width:70px" id="hfMax" value="0.4" step="0.01" onchange="App.updateHRVSetting('hfMax', this.value)">
+              <input type="number" class="form-input" style="width:70px" id="hfMin" min="0" aria-label="Banda HF, límite inferior en Hz" value="0.15" step="0.01" onchange="App.updateHRVSetting('hfMin', this.value)">
+            <span aria-hidden="true">a</span>
+            <input type="number" class="form-input" style="width:70px" id="hfMax" min="0" aria-label="Banda HF, límite superior en Hz" value="0.4" step="0.01" onchange="App.updateHRVSetting('hfMax', this.value)">
             </div>
           </div>
           <div class="settings-item">
-            <div><div class="si-label">Frecuencia de muestreo</div><div class="si-sub">Hz para remuestreo de interpolación</div></div>
-            <select class="form-select" style="width:80px" id="fsSetting">
-              <option value="2">2 Hz</option>
-              <option value="4" selected>4 Hz</option>
-              <option value="8">8 Hz</option>
-            </select>
+            <div><div class="si-label">Entropía: patrón (m)</div><div class="si-sub">Longitud del patrón para SampEn/ApEn</div></div>
+            <input type="number" class="form-input" style="width:80px" id="sampEnM" aria-label="SampEn, longitud del patrón m" value="2" min="1" max="4" onchange="App.updateHRVSetting('sampEnM', this.value)">
           </div>
           <div class="settings-item">
-            <div><div class="si-label">SampEn (m)</div><div class="si-sub">Longitud del patrón para SampEn/ApEn</div></div>
-            <input type="number" class="form-input" style="width:80px" id="sampEnM" value="2" min="1" max="4" onchange="App.updateHRVSetting('sampEnM', this.value)">
-          </div>
-          <div class="settings-item">
-            <div><div class="si-label">SampEn (r)</div><div class="si-sub">Factor de tolerancia (× SDNN)</div></div>
-            <input type="number" class="form-input" style="width:80px" id="sampEnR" value="0.2" min="0.05" max="0.5" step="0.05" onchange="App.updateHRVSetting('sampEnR', this.value)">
+            <div><div class="si-label">Entropía: tolerancia (r)</div><div class="si-sub">Factor de tolerancia (× SDNN)</div></div>
+            <input type="number" class="form-input" style="width:80px" id="sampEnR" aria-label="SampEn, tolerancia r" value="0.2" min="0.05" max="0.5" step="0.05" onchange="App.updateHRVSetting('sampEnR', this.value)">
           </div>
         </div>
         <div class="settings-group">
           <div class="settings-group-title">Datos</div>
           <div class="settings-item">
-            <div><div class="si-label">Limpiar toda la base de datos</div><div class="si-sub">Elimina permanentemente todas las grabaciones</div></div>
-            <button class="btn btn-danger btn-sm" onclick="App.clearAll()">🗑 Limpiar todo</button>
+            <div><div class="si-label">Borrar todo</div><div class="si-sub">Elimina de este navegador las grabaciones, carpetas y etiquetas. No se puede deshacer.</div></div>
+            <button class="btn btn-danger btn-sm" onclick="App.clearAll()">Borrar todo</button>
           </div>
         </div>
         <div class="settings-group about" id="acerca">
           <div class="settings-group-title">Acerca de</div>
-          <p>HRV Studio v1.0. Lo hizo <a href="https://matcasti.github.io/matcasti/" target="_blank" rel="noopener">Matías Castillo-Aguilar</a>, kinesiólogo e investigador en neurociencia autonómica cardíaca en Punta Arenas, Chile. Tus grabaciones se guardan en este navegador y no se envían a ningún servidor.</p>
+          <p>HRV Studio 1.1. Lo hizo <a href="https://matcasti.github.io/matcasti/" target="_blank" rel="noopener">Matías Castillo-Aguilar</a>, kinesiólogo e investigador en neurociencia autonómica cardíaca en Punta Arenas, Chile. Tus grabaciones se guardan en este navegador y no se envían a ningún servidor. La página solo descarga las tipografías y la librería de gráficos.</p>
           <p>Si quieres aprender a medir e interpretar la HRV, está el <a href="https://matcasti.github.io/matcasti/#cursos" target="_blank" rel="noopener">taller de HRV</a>. Las versiones largas de cómo funcionan los modelos están en el blog <a href="https://driftdiffusion.com/" target="_blank" rel="noopener">Drift &amp; Diffusion</a>, en inglés.</p>
           <ul>
             <li><a href="https://matcasti.github.io/CardioTrace/" target="_blank" rel="noopener">CardioTrace</a>: registro de intervalos RR en tiempo real.</li>
@@ -507,11 +541,11 @@
   background:rgba(0,194,212,0.07);border:3px dashed var(--accent);
   flex-direction:column;align-items:center;justify-content:center;gap:14px;
   backdrop-filter:blur(3px);pointer-events:none">
-  <div style="font-size:60px;animation:pulse 1.2s infinite">📁</div>
+  <svg class="ico ico-xl" aria-hidden="true"><use href="#i-import"/></svg>
   <div style="font-family:'Syne',sans-serif;font-size:24px;font-weight:800;color:var(--accent)">
-    Suelta tu archivo aquí
+    Suelta el archivo para importarlo
   </div>
-  <div style="font-size:13px;color:var(--text-dim)">Formatos soportados: CSV · TXT</div>
+  <div style="font-size:13px;color:var(--text-dim)">CSV o TXT</div>
 </div>
 
 <!-- SIDEBAR DRAWER OVERLAY -->
@@ -519,44 +553,38 @@
 
 <!-- IMPORT MODAL -->
 <div class="modal-overlay" id="importModal">
-  <div class="modal modal-md">
+  <div class="modal modal-md" role="dialog" aria-modal="true" aria-labelledby="importModalTitle" tabindex="-1">
     <div class="modal-header">
-      <span style="font-size:18px">📥</span>
-      <span class="modal-title">Importar grabación RR</span>
-      <div class="modal-close" onclick="UI.cancelImport()">✕</div>
+      <h2 class="modal-title" id="importModalTitle">Importar grabación RR</h2>
+      <button type="button" class="modal-close" aria-label="Cerrar" onclick="UI.cancelImport()"><svg class="ico" aria-hidden="true"><use href="#i-x"/></svg></button>
     </div>
     <div class="modal-body">
-      <div class="import-drop" id="importDrop" onclick="document.getElementById('fileInput').click()" ondragover="IO.dragover(event)" ondragleave="IO.dragleave(event)" ondrop="IO.drop(event)">
-        <div class="import-drop-icon">📁</div>
-        <div class="import-drop-title">Arrastra archivos aquí o haz clic</div>
-        <div class="import-drop-sub">Formatos: CSV (.csv) o texto plano (.txt) · puedes seleccionar varios</div>
-        <input type="file" id="fileInput" accept=".csv,.txt" style="display:none" onchange="IO.handleFiles(this.files)" multiple>
+      <div class="import-drop" id="importDrop" role="button" tabindex="0" onclick="document.getElementById('fileInput').click()" ondragover="IO.dragover(event)" ondragleave="IO.dragleave(event)" ondrop="IO.drop(event)">
+        <div class="import-drop-icon"><svg class="ico" aria-hidden="true"><use href="#i-import"/></svg></div>
+        <div class="import-drop-title">Arrastra tus archivos o haz clic para buscarlos</div>
+        <div class="import-drop-sub">CSV o TXT con un intervalo RR por fila, en milisegundos o segundos. Puedes elegir varios.</div>
       </div>
+      <input type="file" id="fileInput" accept=".csv,.txt,.tsv" style="display:none" onchange="IO.handleFiles(this.files)" multiple aria-label="Archivos a importar">
+      <p class="import-hint">Si exportaste desde Polar, Garmin u otra app, sirve el archivo con los intervalos RR (también llamados R-R o IBI), no el de frecuencia cardíaca. <button type="button" class="link-btn" onclick="UI.closeModal('importModal');App.loadExample()">Probar con un registro de ejemplo</button></p>
       <div id="importQueueInfo" style="display:none;margin-top:10px;align-items:center;gap:6px;font-size:11px;color:var(--text-dim);background:var(--card);border:1px solid var(--border);border-radius:8px;padding:6px 10px">
-        📦 <strong id="importQueueCount" style="color:var(--accent)">0</strong>&nbsp;archivo(s) más en cola — se cargarán uno a uno tras confirmar cada uno
+        <span>Archivos en espera: <strong id="importQueueCount" style="color:var(--accent)">0</strong>. Aparecen de a uno, después de confirmar cada importación.</span>
       </div>
       <div id="importDetected" style="display:none" class="import-detected"></div>
       <div id="importColSelector" style="display:none;margin-top:12px">
         <div style="font-size:12px;color:var(--text-dim);margin-bottom:6px">
-          Vista previa — haz clic en un encabezado para seleccionarlo como columna RR:
+          Vista previa. Elige la columna con los intervalos RR en la lista o en su encabezado:
         </div>
         <div id="importColPreview" style="overflow-x:auto;margin-bottom:10px;max-height:160px;
              border:1px solid var(--border);border-radius:8px;background:var(--card)"></div>
-        <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px">
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px">
           <div class="form-group" style="margin-bottom:0">
-            <label class="form-label">Columna intervalos RR *</label>
+            <label class="form-label" for="importRRCol">Columna con los intervalos RR</label>
             <select class="form-select" id="importRRCol" onchange="IO._updateImportPreview()"></select>
           </div>
           <div class="form-group" style="margin-bottom:0">
-            <label class="form-label">Columna timestamp/tiempo</label>
-            <select class="form-select" id="importTimeCol">
-              <option value="">Ninguna</option>
-            </select>
-          </div>
-          <div class="form-group" style="margin-bottom:0">
-            <label class="form-label">Unidad de la columna RR</label>
+            <label class="form-label" for="importUnit">Unidad</label>
             <select class="form-select" id="importUnit">
-              <option value="auto">Auto-detectar</option>
+              <option value="auto">Detectar sola</option>
               <option value="ms">Milisegundos (ms)</option>
               <option value="s">Segundos (s)</option>
             </select>
@@ -564,84 +592,83 @@
         </div>
       </div>
       <div id="importPreview" class="import-preview" style="display:none">
-        <div style="font-size:12px;color:var(--text-dim);margin-bottom:6px">Vista previa (primeros 10 valores):</div>
+        <div style="font-size:12px;color:var(--text-dim);margin-bottom:6px">Primeros 10 valores:</div>
         <div id="importPreviewData" class="mono" style="font-size:11px;background:var(--card);padding:8px;border-radius:6px;border:1px solid var(--border);color:var(--accent)"></div>
       </div>
       <div class="import-settings" id="importSettings" style="display:none">
         <div class="form-group">
-          <label class="form-label">Nombre de la grabación</label>
-          <input type="text" class="form-input" id="importName" placeholder="Ej: Paciente 001 - Reposo">
+          <label class="form-label" for="importName">Nombre de la grabación</label>
+          <input type="text" class="form-input" id="importName" placeholder="Ej: P001 reposo">
         </div>
         <div class="form-group" id="importUnitFallback">
-          <label class="form-label">Unidad (texto plano)</label>
+          <label class="form-label" for="importUnitTxt">Unidad</label>
           <select class="form-select" id="importUnitTxt">
-            <option value="auto">Auto-detectar</option>
+            <option value="auto">Detectar sola</option>
             <option value="ms">Milisegundos (ms)</option>
             <option value="s">Segundos (s)</option>
           </select>
         </div>
         <div class="form-group">
-          <label class="form-label">Carpeta destino</label>
+          <label class="form-label" for="importFolder">Carpeta</label>
           <select class="form-select" id="importFolder">
             <option value="">Sin carpeta</option>
           </select>
         </div>
         <div class="form-group">
-          <label class="form-label">Etiquetas (separadas por coma)</label>
+          <label class="form-label" for="importTags">Etiquetas (separadas por coma)</label>
           <input type="text" class="form-input" id="importTags" placeholder="reposo, basal, estudio1">
         </div>
       </div>
     </div>
     <div class="modal-footer">
       <button class="btn btn-secondary" onclick="UI.cancelImport()">Cancelar</button>
-      <button class="btn btn-primary" id="importConfirmBtn" onclick="IO.confirmImport()" style="display:none">✓ Importar</button>
+      <button class="btn btn-primary" id="importConfirmBtn" onclick="IO.confirmImport()" style="display:none">Importar</button>
     </div>
   </div>
 </div>
 
 <!-- METADATA MODAL -->
 <div class="modal-overlay" id="metadataModal">
-  <div class="modal modal-md">
+  <div class="modal modal-md" role="dialog" aria-modal="true" aria-labelledby="metadataModalTitle" tabindex="-1">
     <div class="modal-header">
-      <span style="font-size:18px">👤</span>
-      <span class="modal-title">Metadatos del paciente</span>
-      <div class="modal-close" onclick="UI.closeModal('metadataModal')">✕</div>
+      <h2 class="modal-title" id="metadataModalTitle">Metadatos de la grabación</h2>
+      <button type="button" class="modal-close" aria-label="Cerrar" onclick="UI.closeModal('metadataModal')"><svg class="ico" aria-hidden="true"><use href="#i-x"/></svg></button>
     </div>
     <div class="modal-body">
-      <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px">
-        <div class="form-group" style="grid-column:1/-1"><label class="form-label">Nombre del paciente / sujeto</label><input type="text" class="form-input" id="metaName" placeholder="Nombre completo o código"></div>
-        <div class="form-group"><label class="form-label">Fecha de nacimiento</label><input type="date" class="form-input" id="metaDOB"></div>
-        <div class="form-group"><label class="form-label">Sexo biológico</label><select class="form-select" id="metaSex"><option value="">Sin especificar</option><option value="M">Masculino</option><option value="F">Femenino</option></select></div>
-        <div class="form-group"><label class="form-label">Edad (años)</label><input type="number" class="form-input" id="metaAge" placeholder="Ej: 35"></div>
-        <div class="form-group"><label class="form-label">Peso (kg)</label><input type="number" class="form-input" id="metaWeight" placeholder="Ej: 70"></div>
-        <div class="form-group"><label class="form-label">Altura (cm)</label><input type="number" class="form-input" id="metaHeight" placeholder="Ej: 175"></div>
-        <div class="form-group"><label class="form-label">ID de paciente / código</label><input type="text" class="form-input" id="metaId" placeholder="Código de estudio"></div>
-        <div class="form-group"><label class="form-label">Fecha y hora de grabación</label><input type="datetime-local" class="form-input" id="metaDatetime"></div>
-        <div class="form-group"><label class="form-label">Condición / protocolo</label><input type="text" class="form-input" id="metaCondition" placeholder="Ej: reposo supino, ejercicio..."></div>
-        <div class="form-group"><label class="form-label">Duración de la grabación</label><input type="text" class="form-input" id="metaDuration" placeholder="Ej: 5 min, 24h ECG"></div>
-        <div class="form-group" style="grid-column:1/-1"><label class="form-label">Medicamentos relevantes</label><input type="text" class="form-input" id="metaMeds" placeholder="Betabloqueantes, anticolinérgicos, etc."></div>
-        <div class="form-group" style="grid-column:1/-1"><label class="form-label">Notas clínicas</label><textarea class="form-input" id="metaNotes" rows="3" placeholder="Notas adicionales, diagnósticos, contexto..." style="resize:vertical"></textarea></div>
-        <div class="form-group" style="grid-column:1/-1"><label class="form-label">Institución / estudio</label><input type="text" class="form-input" id="metaInstitution" placeholder="Hospital, universidad, estudio..."></div>
+      <p class="modal-note" id="metaPrivacy">Todos los campos son opcionales. Se guardan en este navegador y aparecen en los reportes y archivos que exportes. Si vas a compartirlos, usa un código en vez del nombre.</p>
+      <div class="meta-grid">
+        <div class="form-group" style="grid-column:1/-1"><label class="form-label" for="metaName">Código o nombre</label><input type="text" class="form-input" id="metaName" placeholder="Ej: P001" aria-describedby="metaPrivacy"></div>
+        <div class="form-group"><label class="form-label" for="metaDOB">Fecha de nacimiento</label><input type="date" class="form-input" id="metaDOB"></div>
+        <div class="form-group"><label class="form-label" for="metaSex">Sexo biológico</label><select class="form-select" id="metaSex"><option value="">Sin especificar</option><option value="M">Masculino</option><option value="F">Femenino</option></select></div>
+        <div class="form-group"><label class="form-label" for="metaAge">Edad (años)</label><input type="number" class="form-input" id="metaAge" placeholder="Ej: 35"></div>
+        <div class="form-group"><label class="form-label" for="metaWeight">Peso (kg)</label><input type="number" class="form-input" id="metaWeight" placeholder="Ej: 70"></div>
+        <div class="form-group"><label class="form-label" for="metaHeight">Altura (cm)</label><input type="number" class="form-input" id="metaHeight" placeholder="Ej: 175"></div>
+        <div class="form-group"><label class="form-label" for="metaId">ID en el estudio</label><input type="text" class="form-input" id="metaId" placeholder="Código de estudio"></div>
+        <div class="form-group"><label class="form-label" for="metaDatetime">Fecha y hora de grabación</label><input type="datetime-local" class="form-input" id="metaDatetime"></div>
+        <div class="form-group"><label class="form-label" for="metaCondition">Condición / protocolo</label><input type="text" class="form-input" id="metaCondition" placeholder="Ej: reposo supino, ejercicio..."></div>
+        <div class="form-group"><label class="form-label" for="metaDuration">Duración de la grabación</label><input type="text" class="form-input" id="metaDuration" placeholder="Ej: 5 min, 24h ECG"></div>
+        <div class="form-group" style="grid-column:1/-1"><label class="form-label" for="metaMeds">Medicamentos relevantes</label><input type="text" class="form-input" id="metaMeds" placeholder="Betabloqueantes, anticolinérgicos, etc."></div>
+        <div class="form-group" style="grid-column:1/-1"><label class="form-label" for="metaNotes">Notas clínicas</label><textarea class="form-input" id="metaNotes" rows="3" placeholder="Notas adicionales, diagnósticos, contexto..." style="resize:vertical"></textarea></div>
+        <div class="form-group" style="grid-column:1/-1"><label class="form-label" for="metaInstitution">Institución / estudio</label><input type="text" class="form-input" id="metaInstitution" placeholder="Hospital, universidad, estudio..."></div>
       </div>
     </div>
     <div class="modal-footer">
       <button class="btn btn-secondary" onclick="UI.closeModal('metadataModal')">Cancelar</button>
-      <button class="btn btn-primary" onclick="UI.saveMetadata()">💾 Guardar metadatos</button>
+      <button class="btn btn-primary" onclick="UI.saveMetadata()">Guardar metadatos</button>
     </div>
   </div>
 </div>
 
 <!-- FOLDER MANAGER MODAL -->
 <div class="modal-overlay" id="folderModal">
-  <div class="modal modal-sm">
+  <div class="modal modal-sm" role="dialog" aria-modal="true" aria-labelledby="folderModalTitle" tabindex="-1">
     <div class="modal-header">
-      <span style="font-size:18px">📁</span>
-      <span class="modal-title">Gestión de carpetas</span>
-      <div class="modal-close" onclick="UI.closeModal('folderModal')">✕</div>
+      <h2 class="modal-title" id="folderModalTitle">Gestión de carpetas</h2>
+      <button type="button" class="modal-close" aria-label="Cerrar" onclick="UI.closeModal('folderModal')"><svg class="ico" aria-hidden="true"><use href="#i-x"/></svg></button>
     </div>
     <div class="modal-body">
       <div class="form-group">
-        <label class="form-label">Nueva carpeta</label>
+        <label class="form-label" for="newFolderName">Nueva carpeta</label>
         <div style="display:flex;gap:6px">
           <input type="text" class="form-input" id="newFolderName" placeholder="Nombre de la carpeta">
           <button class="btn btn-primary btn-sm" onclick="App.createFolder()">Crear</button>
@@ -655,18 +682,17 @@
 
 <!-- TAG MANAGER MODAL -->
 <div class="modal-overlay" id="tagModal">
-  <div class="modal modal-sm">
+  <div class="modal modal-sm" role="dialog" aria-modal="true" aria-labelledby="tagModalTitle" tabindex="-1">
     <div class="modal-header">
-      <span style="font-size:18px">🏷️</span>
-      <span class="modal-title">Gestión de etiquetas</span>
-      <div class="modal-close" onclick="UI.closeModal('tagModal')">✕</div>
+      <h2 class="modal-title" id="tagModalTitle">Gestión de etiquetas</h2>
+      <button type="button" class="modal-close" aria-label="Cerrar" onclick="UI.closeModal('tagModal')"><svg class="ico" aria-hidden="true"><use href="#i-x"/></svg></button>
     </div>
     <div class="modal-body">
       <div class="form-group">
-        <label class="form-label">Nueva etiqueta</label>
+        <label class="form-label" for="newTagName">Nueva etiqueta</label>
         <div style="display:flex;gap:6px">
           <input type="text" class="form-input" id="newTagName" placeholder="Nombre de la etiqueta">
-          <input type="color" id="newTagColor" value="#00C2D4" style="width:40px;border-radius:6px;border:1px solid var(--border);background:var(--card);cursor:pointer">
+          <input type="color" aria-label="Color de la etiqueta" id="newTagColor" value="#00C2D4" style="width:40px;border-radius:6px;border:1px solid var(--border);background:var(--card);cursor:pointer">
           <button class="btn btn-primary btn-sm" onclick="App.createTag()">Crear</button>
         </div>
       </div>
@@ -678,22 +704,21 @@
 
 <!-- DATA EXPORT MODAL -->
 <div class="modal-overlay" id="dataExportModal">
-  <div class="modal modal-sm">
+  <div class="modal modal-sm" role="dialog" aria-modal="true" aria-labelledby="dataExportModalTitle" tabindex="-1">
     <div class="modal-header">
-      <span style="font-size:18px">📊</span>
-      <span class="modal-title">Exportar intervalos RR</span>
-      <div class="modal-close" onclick="UI.closeModal('dataExportModal')">✕</div>
+      <h2 class="modal-title" id="dataExportModalTitle">Exportar intervalos RR</h2>
+      <button type="button" class="modal-close" aria-label="Cerrar" onclick="UI.closeModal('dataExportModal')"><svg class="ico" aria-hidden="true"><use href="#i-x"/></svg></button>
     </div>
     <div class="modal-body">
       <div class="form-group">
-        <label class="form-label">Formato de archivo</label>
+        <label class="form-label" for="dataExportFormat">Formato de archivo</label>
         <select class="form-select" id="dataExportFormat">
-          <option value="csv">CSV — separado por comas, con encabezado</option>
-          <option value="txt">TXT — separado por tabulador, sin encabezado</option>
+          <option value="csv">CSV: separado por comas, con encabezado</option>
+          <option value="txt">TXT: separado por tabulador, sin encabezado</option>
         </select>
       </div>
       <div class="form-group">
-        <label class="form-label">Unidad de tiempo</label>
+        <label class="form-label" for="dataExportUnit">Unidad de tiempo</label>
         <select class="form-select" id="dataExportUnit">
           <option value="ms">Milisegundos (ms)</option>
           <option value="s">Segundos (s)</option>
@@ -719,93 +744,62 @@
     </div>
     <div class="modal-footer">
       <button class="btn btn-secondary" onclick="UI.closeModal('dataExportModal')">Cancelar</button>
-      <button class="btn btn-primary" onclick="IO.exportRRDataFromModal()">⬇ Exportar</button>
+      <button class="btn btn-primary" onclick="IO.exportRRDataFromModal()">Exportar</button>
     </div>
   </div>
 </div>
 
 <!-- REPORT MODAL -->
 <div class="modal-overlay" id="reportModal">
-  <div class="modal modal-xl">
+  <div class="modal modal-xl" role="dialog" aria-modal="true" aria-labelledby="reportModalTitle" tabindex="-1">
     <div class="modal-header">
-      <span style="font-size:18px">📄</span>
-      <span class="modal-title">Reporte HRV</span>
-       <label style="display:flex;align-items:center;gap:8px;font-size:12px;color:var(--text-dim);cursor:pointer;user-select:none;margin-right:2px">
-         Interpretación clínica
-         <div class="toggle on" id="reportClinicalToggle" onclick="UI.toggleReportClinical()"></div>
-       </label>
-      <div class="modal-close" onclick="UI.closeModal('reportModal')">✕</div>
+      <h2 class="modal-title" id="reportModalTitle">Reporte HRV</h2>
+       <span class="report-toggle"><span id="clinLabel">Con interpretación</span><button type="button" class="toggle on" id="reportClinicalToggle" role="switch" aria-checked="true" aria-labelledby="clinLabel" onclick="UI.toggleReportClinical()"></button></span>
+      <button type="button" class="modal-close" aria-label="Cerrar" onclick="UI.closeModal('reportModal')"><svg class="ico" aria-hidden="true"><use href="#i-x"/></svg></button>
     </div>
-    <div class="modal-body" id="reportBody" style="font-size:12px"></div>
+    <iframe id="reportFrame" title="Vista previa del reporte"></iframe>
     <div class="modal-footer">
       <button class="btn btn-secondary" onclick="UI.closeModal('reportModal')">Cerrar</button>
-      <button class="btn btn-primary" onclick="IO.exportReportHTML()">💾 Guardar HTML</button>
+      <button class="btn btn-secondary" onclick="UI.printReport()">Imprimir o guardar en PDF</button>
+      <button class="btn btn-primary" onclick="IO.exportReportHTML()">Guardar como HTML</button>
     </div>
   </div>
 </div>
 
 <!-- WELCOME MODAL -->
 <div class="modal-overlay" id="welcomeModal">
-  <div class="modal modal-md">
+  <div class="modal modal-md" role="dialog" aria-modal="true" aria-labelledby="welcomeModalTitle" tabindex="-1">
     <div class="modal-header">
-      <div class="logo-icon" style="width:32px;height:32px;font-size:16px">♥</div>
-      <span class="modal-title syne">Bienvenido a HRV Studio</span>
-      <div class="modal-close" onclick="UI.closeModal('welcomeModal')">✕</div>
+      <span class="logo-icon"><svg class="ico" aria-hidden="true"><use href="#i-wave"/></svg></span>
+      <h2 class="modal-title syne" id="welcomeModalTitle">Bienvenido a HRV Studio</h2>
+      <button type="button" class="modal-close" aria-label="Cerrar" onclick="App.closeWelcome()"><svg class="ico" aria-hidden="true"><use href="#i-x"/></svg></button>
     </div>
     <div class="modal-body">
-      <p style="font-size:13px;color:var(--text-dim);margin-bottom:16px;line-height:1.6">
-        Plataforma profesional de análisis de Variabilidad de la Frecuencia Cardíaca (VFC/HRV).
-        <strong style="color:var(--accent)">Todos los cálculos son client-side</strong> — tus datos nunca salen del navegador.
-      </p>
-      <div style="display:grid;gap:8px">
-        <div style="background:var(--card);border:1px solid var(--border);border-radius:10px;padding:11px 14px;display:flex;gap:12px;align-items:flex-start">
-          <span style="font-size:22px;flex-shrink:0">📥</span>
-          <div><div style="font-weight:600;font-size:13px;margin-bottom:3px">Importar grabaciones RR</div>
-          <div style="font-size:12px;color:var(--text-dim)">CSV/TXT con selección visual de columna RR, timestamps, metadatos embebidos. Arrastra archivos a cualquier parte de la pantalla.</div></div>
-        </div>
-        <div style="background:var(--card);border:1px solid var(--border);border-radius:10px;padding:11px 14px;display:flex;gap:12px;align-items:flex-start">
-          <span style="font-size:22px;flex-shrink:0">📊</span>
-          <div><div style="font-weight:600;font-size:13px;margin-bottom:3px">Análisis HRV completo</div>
-          <div style="font-size:12px;color:var(--text-dim)">Dominio temporal (SDNN, RMSSD, pNN50…), frecuencial (LF/HF vía Lomb-Scargle), no lineal (Poincaré, DFA α1/α2, SampEn) e índices compuestos (CVI, CSI, PRSA-DC/AC).</div></div>
-        </div>
-        <div style="background:var(--card);border:1px solid var(--border);border-radius:10px;padding:11px 14px;display:flex;gap:12px;align-items:flex-start">
-          <span style="font-size:22px;flex-shrink:0">🔲</span>
-          <div><div style="font-weight:600;font-size:13px;margin-bottom:3px">Ventanas de análisis</div>
-          <div style="font-size:12px;color:var(--text-dim)">Dibuja segmentos sobre el tacograma para comparar métricas entre fases de un protocolo. Doble clic sobre el chip para renombrar.</div></div>
-        </div>
-        <div style="background:var(--card);border:1px solid var(--border);border-radius:10px;padding:11px 14px;display:flex;gap:12px;align-items:flex-start">
-          <span style="font-size:22px;flex-shrink:0">🧹</span>
-          <div><div style="font-weight:600;font-size:13px;margin-bottom:3px">Limpieza interactiva</div>
-          <div style="font-size:12px;color:var(--text-dim)">Filtros por umbral, SD, Malik, Karlsson, detrend y suavizado. Selección por clic o arrastre rectangular. Pasa el cursor sobre <span class="mi-info" style="pointer-events:none;cursor:default">i</span> para ver la descripción de cada método.</div></div>
-        </div>
-        <div style="background:var(--card);border:1px solid var(--border);border-radius:10px;padding:11px 14px;display:flex;gap:12px;align-items:flex-start">
-          <span style="font-size:22px;flex-shrink:0">📄</span>
-          <div><div style="font-weight:600;font-size:13px;margin-bottom:3px">Reporte + exportación</div>
-          <div style="font-size:12px;color:var(--text-dim)">Informe HTML standalone con gráficos y tablas clínicas. Exportación CSV/JSON individual o en lote con filtros avanzados por sexo, carpeta, etiqueta y más.</div></div>
-        </div>
-      </div>
-      <div style="margin-top:12px;font-size:11px;color:var(--text-muted);text-align:center">
-        💡 Pasa el cursor sobre <span class="mi-info" style="pointer-events:none;cursor:default">i</span> en cualquier métrica para ver definición, fórmula y rangos normativos.
-      </div>
+      <p class="welcome-lead">Sube los intervalos RR de tu reloj, banda de pecho o ECG, quita los latidos anómalos y obtén las métricas de HRV con un reporte.</p>
+      <ol class="welcome-steps">
+        <li><strong>Importa</strong> un CSV o TXT con un intervalo RR por fila.</li>
+        <li><strong>Limpia</strong> ectópicos y artefactos, a mano o con filtros.</li>
+        <li><strong>Analiza</strong> la señal completa o por tramos, por ejemplo reposo, ejercicio y recuperación.</li>
+        <li><strong>Exporta</strong> un reporte, o los datos en CSV o JSON.</li>
+      </ol>
+      <p class="modal-note">Tus grabaciones se guardan en este navegador y no se envían a ningún servidor. Junto a cada métrica hay un botón <span class="mi-info" aria-hidden="true">i</span> con su definición y su fórmula.</p>
     </div>
     <div class="modal-footer">
-      <label style="display:flex;align-items:center;gap:6px;font-size:11px;color:var(--text-muted);cursor:pointer;margin-right:auto;user-select:none">
-        <input type="checkbox" id="welcomeDontShow"> No mostrar de nuevo
-      </label>
-      <button class="btn btn-primary" onclick="App.closeWelcome()">¡Comenzar →</button>
+      <button class="btn btn-secondary" onclick="App.closeWelcome();App.loadExample()">Probar con un ejemplo</button>
+      <button class="btn btn-primary" onclick="App.closeWelcome();UI.openImport()">Importar mi registro</button>
     </div>
   </div>
 </div>
 
 <!-- NOTIFICATION -->
-<div class="notification" id="notification">
-  <span class="notif-icon" id="notifIcon">✓</span>
-  <span class="notif-msg" id="notifMsg">Mensaje</span>
+<div class="notification" id="notification" role="status" aria-live="polite">
+  <span class="notif-icon" id="notifIcon"><svg class="ico" aria-hidden="true"><use href="#i-check"/></svg></span>
+  <span class="notif-msg" id="notifMsg"></span>
 </div>
 
 <!-- Floating metric info tooltip -->
-<div id="infoTooltip" hidden></div>
+<div id="infoTooltip" role="tooltip" hidden></div>
 
-<script src="js/app.js?v=1.0.1"></script>
+<script src="js/app.js?v=1.1.0"></script>
 </body>
 </html>
