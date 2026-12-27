@@ -1,7 +1,9 @@
 
 // HRV Studio: análisis de la variabilidad de la frecuencia cardíaca en el navegador.
 
-const APP_VERSION = '1.1.5';
+const APP_VERSION = '1.1.6';
+// Sube cuando cambia una fórmula: los registros guardados con una anterior se actualizan al abrir la biblioteca.
+const FORMULAS = 2;
 
 /** Escapa texto que viene de archivos o formularios antes de ponerlo en HTML. */
 function esc(v) {
@@ -70,7 +72,7 @@ const state = {
 const METRIC_INFO = {
   // Dominio temporal
   meanRR:     { n:'RR medio', d:'Promedio de los intervalos entre latidos consecutivos. Es el inverso de la frecuencia cardíaca.', c:'Σ RR / N', r:'600 a 1000 ms (100 a 60 lpm)', a:'Bajo 600 ms: taquicardia. Sobre 1000 ms: bradicardia, habitual en personas entrenadas.' },
-  sdnn:       { n:'SDNN', d:'Desviación estándar de los intervalos NN. Resume la variabilidad total del registro y crece con su duración, así que solo compara registros de duración parecida.', c:'Desviación estándar de la serie RR', r:'50 a 100 ms como orientación en 5 min de reposo', a:'Un valor bajo indica poca variabilidad total. Artefactos y ectópicos lo inflan.' },
+  sdnn:       { n:'SDNN', d:'Desviación estándar de los intervalos NN. Resume la variabilidad total del registro y crece con su duración, así que solo compara registros de duración parecida.', c:'√(Σ(RRᵢ − media RR)² / (N − 1))', r:'50 a 100 ms como orientación en 5 min de reposo', a:'Un valor bajo indica poca variabilidad total. Artefactos y ectópicos lo inflan.' },
   rmssd:      { n:'RMSSD', d:'Raíz cuadrática media de las diferencias entre latidos sucesivos. Refleja sobre todo la modulación vagal y casi no depende de las tendencias lentas.', c:'√(media de (RRᵢ₊₁ − RRᵢ)²)', r:'20 a 50 ms como orientación en reposo', a:'Baja con la edad y con la frecuencia cardíaca alta. Un solo artefacto puede inflarlo.' },
   pnn50:      { n:'pNN50', d:'Porcentaje de pares de latidos sucesivos que difieren en más de 50 ms. Sigue a la modulación vagal, igual que RMSSD.', c:'NN50 / (N − 1) × 100', r:'Sobre 5 % como orientación en adultos en reposo', a:'En adultos mayores suele estar cerca de 0 y pierde sensibilidad.' },
   nn50:       { n:'NN50', d:'Cantidad de pares de latidos sucesivos que difieren en más de 50 ms.', c:'Conteo de |RRᵢ₊₁ − RRᵢ| > 50 ms', r:'Depende de la duración del registro', a:'Para comparar registros usa pNN50.' },
@@ -78,7 +80,7 @@ const METRIC_INFO = {
   cv:         { n:'CV (coeficiente de variación)', d:'Variabilidad relativa a la media. Ayuda a comparar personas con distinta frecuencia cardíaca.', c:'SDNN / RR medio × 100', r:'3 a 10 % como orientación', a:'Un valor muy alto puede deberse a ectópicos sin limpiar.' },
   triIndex:   { n:'Índice triangular', d:'Total de intervalos dividido por la altura del histograma de RR. Tolera bien artefactos aislados.', c:'N / máximo del histograma (clases de 8 ms)', r:'Los valores de referencia publicados son de registros de 24 h', a:'En registros cortos depende mucho de la cantidad de latidos.' },
   sdann:      { n:'SDANN', d:'Desviación estándar de las medias de cada tramo de 5 min. Describe la variabilidad lenta y se definió para registros de 24 h.', c:'Desviación estándar de las medias por tramo de 5 min', r:'Los valores de referencia publicados son de registros de 24 h', a:'Con pocos tramos de 5 min es una estimación muy inestable.' },
-  sdnni:      { n:'Índice SDNN', d:'Promedio de las desviaciones estándar de cada tramo de 5 min.', c:'Media de la desviación estándar por tramo de 5 min', r:'Los valores de referencia publicados son de registros de 24 h', a:'Complementa a SDANN en registros largos.' },
+  sdnni:      { n:'Índice SDNN', d:'Promedio de las desviaciones estándar de cada tramo de 5 min.', c:'Media del SDNN de cada tramo de 5 min', r:'Los valores de referencia publicados son de registros de 24 h', a:'Complementa a SDANN en registros largos.' },
   // Dominio de la frecuencia
   vlf:        { n:'VLF (muy baja frecuencia)', d:'Potencia entre 0.003 y 0.04 Hz. Su origen fisiológico está en discusión y en registros cortos caben muy pocos ciclos para estimarla.', c:'Suma de la potencia espectral en la banda VLF', r:'Sin valores de referencia útiles para registros cortos', a:'No la interpretes en registros de 5 min o menos.' },
   lf:         { n:'LF (baja frecuencia)', d:'Potencia entre 0.04 y 0.15 Hz. Tiene un aporte importante del barorreflejo, con participación vagal y simpática.', c:'Suma de la potencia espectral en la banda LF', r:'Muy variable entre personas; compara a cada persona consigo misma', a:'No mide actividad simpática. Una respiración lenta, bajo 9 por minuto, también cae en esta banda.' },
@@ -98,7 +100,7 @@ const METRIC_INFO = {
   alpha2:     { n:'DFA α2 (escala larga)', d:'Lo mismo que α1 entre 16 y 64 latidos.', c:'Pendiente log-log de F(n), n entre 16 y 64', r:'0.85 a 1.35 como orientación', a:'Necesita registros largos para ser estable.' },
   corrDim:    { n:'Dimensión de correlación', d:'Aproximación exploratoria a la complejidad de la serie, calculada con los primeros 200 latidos.', c:'Pendiente log-log de C(r)', r:'Sin valores de referencia', a:'Úsala solo de manera exploratoria.' },
   // Compuestos
-  cvi:        { n:'CVI (índice vagal cardíaco)', d:'Logaritmo del área del gráfico de Poincaré.', c:'log₁₀(4π · SD1 · SD2)', r:'3.5 a 5.0 como orientación', a:'Depende de SD1 y SD2, por lo que también refleja la variabilidad lenta.' },
+  cvi:        { n:'CVI (índice vagal cardíaco)', d:'Logaritmo del producto entre el ancho y el largo del gráfico de Poincaré, tomados como 4 · SD1 y 4 · SD2 (Toichi, 1997).', c:'log₁₀(16 · SD1 · SD2)', r:'3.5 a 5.0 como orientación', a:'Depende de SD1 y SD2, por lo que también refleja la variabilidad lenta.' },
   csi:        { n:'CSI (índice de forma de Poincaré)', d:'Cociente entre los dos ejes del gráfico de Poincaré. Se propuso como índice simpático, pero es el inverso de SD1/SD2 y sube también cuando baja la modulación vagal.', c:'SD2 / SD1', r:'2 a 5 como orientación', a:'No lo interpretes como actividad simpática.' },
   gsi:        { n:'GSI (media geométrica)', d:'Media geométrica de SD1 y SD2. Resume el tamaño de la nube de Poincaré.', c:'√(SD1 · SD2)', r:'30 a 80 ms como orientación', a:'Sirve para comparar sesiones de una misma persona.' },
   stressIndex: { n:'Índice de tensión de Baevsky', d:'Aumenta cuando los intervalos RR se concentran en un rango estrecho y la frecuencia cardíaca sube.', c:'AMo / (2 · Mo · MxDMn), con clases de 50 ms', r:'50 a 150 como orientación en reposo', a:'Describe la forma del histograma. No mide estrés psicológico.' },
@@ -263,6 +265,8 @@ const MathUtils = {
     return arr.reduce((a, b) => a + (b - m) ** 2, 0) / arr.length;
   },
   stdDev: arr => Math.sqrt(MathUtils.variance(arr)),
+  /** Desviación estándar muestral (divide por n − 1). Es la de SDNN y la de cada tramo del índice SDNN. */
+  sampleSD: arr => Math.sqrt(MathUtils.variance(arr) * arr.length / (arr.length - 1)),
   median: arr => {
     const s = [...arr].sort((a, b) => a - b);
     const m = Math.floor(s.length / 2);
@@ -422,7 +426,7 @@ const HRV = {
     const n = rrMs.length;
     if (n < 5) return null;
     const mean = MathUtils.mean(rrMs);
-    const sdnn = MathUtils.stdDev(rrMs);
+    const sdnn = MathUtils.sampleSD(rrMs);
     const diffs = [];
     for (let i = 1; i < n; i++) diffs.push(Math.abs(rrMs[i] - rrMs[i - 1]));
     const rmssd = Math.sqrt(MathUtils.mean(diffs.map(d => d * d)));
@@ -465,7 +469,7 @@ const HRV = {
       }
       if (segs.length >= 2) {
         const segMeans = segs.map(s => MathUtils.mean(s));
-        const segSDs = segs.map(s => MathUtils.stdDev(s));
+        const segSDs = segs.map(s => MathUtils.sampleSD(s));
         sdann = MathUtils.stdDev(segMeans);
         sdnni = MathUtils.mean(segSDs);
       }
@@ -578,6 +582,17 @@ const HRV = {
     };
   },
 
+  /** CVI de Toichi (1997): log10(L · T), con L = 4 · SD2 y T = 4 · SD1. */
+  cvi: nl => Math.round(Math.log10(16 * nl.sd1 * nl.sd2) * 1000) / 1000,
+
+  /** Lleva a las fórmulas actuales de SDNN y CVI un análisis guardado antes de la versión 1.1.6. */
+  updateSaved(an, rr) {
+    if (!an?.td || !rr) return;
+    const td = this.timeDomain(rr);
+    if (td) Object.assign(an.td, { sdnn: td.sdnn, cv: td.cv, sdnni: td.sdnni });
+    if (an.comp && an.nl?.sd1 > 0 && an.nl?.sd2 > 0) an.comp.cvi = this.cvi(an.nl);
+  },
+
   composite(td, fd, nl, rrMs = null) {
     if (!td) return null;
     const res = {};
@@ -607,7 +622,7 @@ const HRV = {
 
     // ── Poincaré-based indices (CVI, CSI, GSI) ───────────────────────────────
     if (nl && nl.sd1 > 0 && nl.sd2 > 0) {
-      res.cvi = Math.round(Math.log10(4 * Math.PI * nl.sd1 * nl.sd2) * 1000) / 1000;
+      res.cvi = this.cvi(nl);
       res.csi = Math.round((nl.sd2 / nl.sd1) * 100) / 100;
       res.gsi = Math.round(Math.sqrt(nl.sd1 * nl.sd2) * 10) / 10;
     }
@@ -3843,6 +3858,14 @@ const App = {
 
   async loadRecordings() {
     state.recordings = await DB.getAll('recordings');
+    for (const rec of state.recordings) {
+      if (rec.formulas === FORMULAS) continue;
+      const rr = rec.cleanRR || rec.rrMs;
+      HRV.updateSaved(rec, rr);
+      for (const w of (rec.windows || [])) HRV.updateSaved(w.analysis, rr?.slice(w.startBeat, w.endBeat + 1));
+      rec.formulas = FORMULAS;
+      await DB.put('recordings', rec);
+    }
     UI.renderFolderTree();
     UI.renderLibrary();
     UI.updateStorageInfo();

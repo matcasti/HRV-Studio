@@ -90,7 +90,20 @@ await test('marcas redondas en los ejes', () => {
 
 await test('SDNN, RMSSD y pNN50 de una serie calculada a mano', () => {
   const td = a.HRV.fullAnalysis([800, 900, 800, 900, 800, 900, 800, 900, 800, 900]).td;
-  near(td.mean, 850); near(td.sdnn, 50); near(td.rmssd, 100); near(td.pnn50, 100);
+  near(td.mean, 850); near(td.sdnn, 52.7); near(td.rmssd, 100); near(td.pnn50, 100);
+});
+
+await test('CVI de Toichi: log10(16 · SD1 · SD2)', () => near(a.HRV.cvi({ sd1: 25, sd2: 100 }), 4.602));
+
+await test('un registro guardado con las fórmulas anteriores se actualiza al cargar', async () => {
+  const [rec] = await a.DB.getAll('recordings'), td = { ...rec.td }, cvi = rec.comp.cvi, w = { ...rec.windows[0].analysis.td };
+  const old = structuredClone(rec);
+  delete old.formulas;
+  old.td.sdnn = 1; old.td.cv = 1; old.comp.cvi = 1; old.windows[0].analysis.td.sdnn = 1;
+  await a.DB.put('recordings', old); await a.App.loadRecordings();
+  const [now] = await a.DB.getAll('recordings');
+  near(now.td.sdnn, td.sdnn); near(now.td.cv, td.cv); near(now.comp.cvi, cvi); near(now.windows[0].analysis.td.sdnn, w.sdnn);
+  a.state.currentRecording = a.state.recordings[0];
 });
 
 await test('lectura de archivos: columna con nombre, coma decimal, índice y comentarios', () => {
