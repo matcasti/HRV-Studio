@@ -1,9 +1,9 @@
 
 // HRV Studio: análisis de la variabilidad de la frecuencia cardíaca en el navegador.
 
-const APP_VERSION = '1.1.6';
+const APP_VERSION = '1.1.7';
 // Sube cuando cambia una fórmula: los registros guardados con una anterior se actualizan al abrir la biblioteca.
-const FORMULAS = 2;
+const FORMULAS = 3;
 
 /** Escapa texto que viene de archivos o formularios antes de ponerlo en HTML. */
 function esc(v) {
@@ -265,7 +265,7 @@ const MathUtils = {
     return arr.reduce((a, b) => a + (b - m) ** 2, 0) / arr.length;
   },
   stdDev: arr => Math.sqrt(MathUtils.variance(arr)),
-  /** Desviación estándar muestral (divide por n − 1). Es la de SDNN y la de cada tramo del índice SDNN. */
+  /** Desviación estándar muestral (divide por n − 1). Es la de SDNN, su índice, SDANN y la desviación de la FC. */
   sampleSD: arr => Math.sqrt(MathUtils.variance(arr) * arr.length / (arr.length - 1)),
   median: arr => {
     const s = [...arr].sort((a, b) => a - b);
@@ -436,7 +436,7 @@ const HRV = {
     const pnn20 = (nn20 / diffs.length) * 100;
     const meanHR = 60000 / mean;
     const hr = rrMs.map(r => 60000 / r);
-    const sdHR = MathUtils.stdDev(hr);
+    const sdHR = MathUtils.sampleSD(hr);
     const minHR = minOf(hr), maxHR = maxOf(hr);
     const cv = (sdnn / mean) * 100;
 
@@ -470,7 +470,7 @@ const HRV = {
       if (segs.length >= 2) {
         const segMeans = segs.map(s => MathUtils.mean(s));
         const segSDs = segs.map(s => MathUtils.sampleSD(s));
-        sdann = MathUtils.stdDev(segMeans);
+        sdann = MathUtils.sampleSD(segMeans);
         sdnni = MathUtils.mean(segSDs);
       }
     }
@@ -585,11 +585,11 @@ const HRV = {
   /** CVI de Toichi (1997): log10(L · T), con L = 4 · SD2 y T = 4 · SD1. */
   cvi: nl => Math.round(Math.log10(16 * nl.sd1 * nl.sd2) * 1000) / 1000,
 
-  /** Lleva a las fórmulas actuales de SDNN y CVI un análisis guardado antes de la versión 1.1.6. */
+  /** Lleva a las fórmulas actuales (SDNN, SDANN, desviación de la FC y CVI) un análisis guardado antes de la versión 1.1.7. */
   updateSaved(an, rr) {
     if (!an?.td || !rr) return;
     const td = this.timeDomain(rr);
-    if (td) Object.assign(an.td, { sdnn: td.sdnn, cv: td.cv, sdnni: td.sdnni });
+    if (td) Object.assign(an.td, { sdnn: td.sdnn, cv: td.cv, sdnni: td.sdnni, sdann: td.sdann, sdHR: td.sdHR });
     if (an.comp && an.nl?.sd1 > 0 && an.nl?.sd2 > 0) an.comp.cvi = this.cvi(an.nl);
   },
 
