@@ -1,7 +1,7 @@
 
 // HRV Studio: análisis de la variabilidad de la frecuencia cardíaca en el navegador.
 
-const APP_VERSION = '1.1.1';
+const APP_VERSION = '1.1.2';
 
 /** Escapa texto que viene de archivos o formularios antes de ponerlo en HTML. */
 function esc(v) {
@@ -1320,7 +1320,8 @@ const Charts = {
             x: { ...base.scales.x,
               title: { display: !compact, text: 'k (latidos desde ancla)',
                 color: this.textDim(), font: { size: axisSz } },
-              ticks: { maxTicksLimit: compact ? 5 : 7, ...base.scales.x.ticks }
+              afterBuildTicks: axis => { axis.ticks = labels.flatMap((k, i) => k % 10 ? [] : [{ value: i }]); },
+              ticks: { ...base.scales.x.ticks, autoSkip: false }
             },
             y: { ...base.scales.y,
               title: { display: !compact, text: 'RR (ms)',
@@ -2804,10 +2805,10 @@ const IO = {
             ${row('SD1 (Poincaré, corto plazo)', m(nl.sd1,1), 'ms', MI.sd1.r, MI.sd1.a)}
             ${row('SD2 (Poincaré, largo plazo)', m(nl.sd2,1), 'ms', MI.sd2.r, MI.sd2.a)}
             ${row('SD1/SD2', m(nl.sd1sd2,3), '', MI.sd1sd2.r, MI.sd1sd2.a)}
-            ${row('SampEn (entropía muestral)', nl.sampen != null ? m(nl.sampen,4) : '—', '', MI.sampen.r, MI.sampen.a)}
-            ${row('ApEn (entropía aproximada)', nl.apen != null ? m(nl.apen,4) : '—', '', MI.apen.r, MI.apen.a)}
-            ${nl.alpha1 != null ? row('DFA α1 (4 a 16 latidos)', m(nl.alpha1,4), '', MI.alpha1.r, MI.alpha1.a) : ''}
-            ${nl.alpha2 != null ? row('DFA α2 (16 a 64 latidos)', m(nl.alpha2,4), '', MI.alpha2.r, MI.alpha2.a) : ''}
+            ${row('SampEn (entropía muestral)', nl.sampen != null ? m(nl.sampen,3) : '—', '', MI.sampen.r, MI.sampen.a)}
+            ${row('ApEn (entropía aproximada)', nl.apen != null ? m(nl.apen,3) : '—', '', MI.apen.r, MI.apen.a)}
+            ${nl.alpha1 != null ? row('DFA α1 (4 a 16 latidos)', m(nl.alpha1,3), '', MI.alpha1.r, MI.alpha1.a) : ''}
+            ${nl.alpha2 != null ? row('DFA α2 (16 a 64 latidos)', m(nl.alpha2,3), '', MI.alpha2.r, MI.alpha2.a) : ''}
             ${nl.corrDim != null ? row('Dimensión de correlación', m(nl.corrDim,3), '', MI.corrDim.r, MI.corrDim.a) : ''}
           </tbody>
         </table>
@@ -2904,7 +2905,9 @@ const IO = {
             data:{labels:D.rr.slice(0,2000).map(function(_,i){return i+1;}),
               datasets:[{data:D.rr.slice(0,2000),borderColor:C.a,borderWidth:1.2,pointRadius:0,fill:false,tension:0}]},
             options:ax(
-              {title:{display:true,text:'Latido',color:C.t,font:{size:9}}},
+              {title:{display:true,text:'Latido',color:C.t,font:{size:9}},ticks:{color:C.t,font:BF,autoSkip:false,maxRotation:0},
+                afterBuildTicks:function(a){ var n=Math.min(D.rr.length,2000),s=n>1200?250:n>600?200:n>250?100:25,t=[{value:0}];
+                  for(var i=s;i<=n;i+=s) t.push({value:i-1}); a.ticks=t; }},
               {title:{display:true,text:'RR (ms)',color:C.t,font:{size:9}}})});
         }
         function rHist(){
@@ -3653,7 +3656,7 @@ const UI = {
       const fmt  = MathUtils.fmt;
       el.innerHTML = prsa ? `
         <div style="padding:10px 14px">
-          <div style="display:flex;gap:10px;margin-bottom:12px">
+          <div class="prsa-metrics">
             <div class="prsa-metric">
               <div class="pm-val" style="color:var(--secondary)">${fmt(prsa.DC, 2)} ms</div>
               <div class="pm-label">DC, capacidad de desaceleración ${_miInfo('dc')}</div>
@@ -3664,8 +3667,8 @@ const UI = {
             </div>
           </div>
           <div class="prsa-grid">
-            <div><div class="chart-container" style="height:120px"><canvas id="prsaDecChart"></canvas></div></div>
-            <div><div class="chart-container" style="height:120px"><canvas id="prsaAccChart"></canvas></div></div>
+            <div><div class="chart-container" style="height:170px"><canvas id="prsaDecChart"></canvas></div></div>
+            <div><div class="chart-container" style="height:170px"><canvas id="prsaAccChart"></canvas></div></div>
           </div>
           <div style="font-size:10px;color:var(--text-muted);margin-top:8px">
             Promedio de la señal alineada en cada desaceleración y cada aceleración, con ${prsa.L} latidos a cada lado (Bauer y cols., 2006). Los cortes de riesgo publicados son de Holter de 24 h y no se aplican a registros cortos.

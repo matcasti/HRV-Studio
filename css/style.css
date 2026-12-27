@@ -214,7 +214,7 @@ body {
 .rc-open::after { content: ''; position: absolute; inset: 0; border-radius: inherit; }  /* toda la tarjeta abre la grabación */
 .rc-open:focus-visible { outline: none; }
 .rc-open:focus-visible::after { outline: 2px solid var(--accent); outline-offset: -2px; }
-.rc-date { font-size: 11px; color: var(--text-muted); font-family: 'JetBrains Mono', monospace; }
+.rc-date { margin-bottom: 8px; font-size: 11px; color: var(--text-muted); font-family: 'JetBrains Mono', monospace; }
 .rc-patient { font-size: 12px; color: var(--text-dim); margin-bottom: 8px; }
 .rc-metrics { display: grid; grid-template-columns: 1fr 1fr; gap: 4px; margin-bottom: 10px; }
 .rc-metric { font-size: 11px; }
@@ -551,6 +551,10 @@ canvas { max-width: 100%; }
 .seg-table tbody th { font-weight: 500; color: var(--text); position: sticky; left: 0; background: var(--card); }
 .seg-table td { font-family: 'JetBrains Mono', monospace; }
 .seg-table .num, .seg-table thead th:nth-child(n+3) { text-align: right; }
+.prsa-metrics { display: flex; flex-wrap: wrap; gap: 28px; margin-bottom: 12px; }
+.pm-val { font-family: 'JetBrains Mono', monospace; font-size: 18px; color: var(--accent); }
+.pm-label { font-size: 12px; color: var(--text-dim); }
+.prsa-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 10px; }
 .band-legend { display: flex; gap: 10px; font-size: 11px; color: var(--text-dim); }
 .band-legend i { display: inline-block; width: 9px; height: 9px; border-radius: 2px; margin-right: 4px; }
 .sliding-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
