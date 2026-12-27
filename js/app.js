@@ -1,7 +1,7 @@
 
 // HRV Studio: análisis de la variabilidad de la frecuencia cardíaca en el navegador.
 
-const APP_VERSION = '1.1.3';
+const APP_VERSION = '1.1.4';
 
 /** Escapa texto que viene de archivos o formularios antes de ponerlo en HTML. */
 function esc(v) {
