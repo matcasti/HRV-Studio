@@ -1069,18 +1069,6 @@ canvas { max-width: 100%; }
   .si-sub       { display: none; }   /* hide settings subtitles to save space */
   #infoTooltip  { width: 94vw; }
 
-  /* Footer: shrink to single line */
-  #app-footer {
-    font-size: 9px !important;
-    padding: 3px 6px !important;
-    height: auto !important;
-    min-height: 20px;
-    gap: 3px !important;
-    flex-wrap: nowrap;
-    overflow: hidden;
-  }
-  #app-footer strong { font-weight: 500; }
-
   /* Tab bars at minimum width */
   .mst-btn       { font-size: 10px; padding: 7px 2px; }
   .mst-btn .mst-icon { font-size: 13px; margin-bottom: 1px; }
@@ -1090,3 +1078,29 @@ canvas { max-width: 100%; }
   .settings-item select,
   .settings-item input[type=number] { width: 100% !important; }
 }
+
+/* ── Pie: enlaces al resto del trabajo ─────────────────────────── */
+#app-footer {
+  flex-shrink: 0; display: flex; align-items: center; justify-content: center; flex-wrap: wrap;
+  gap: 0 14px; padding: 2px 16px; font-size: 12px;
+  color: var(--text-dim); background: var(--surface); border-top: 1px solid var(--border);
+}
+#app-footer a, .ft-more {
+  display: inline-flex; align-items: center; min-height: 26px; color: var(--text-dim);
+  text-decoration: none; background: none; border: 0; padding: 0; font: inherit; cursor: pointer;
+}
+#app-footer a:hover, .ft-more:hover { color: var(--accent); text-decoration: underline; }
+#app-footer .ft-name { color: var(--text); font-weight: 600; margin-left: 4px; }
+#app-footer .ft-course { color: var(--accent); }
+.ft-links { display: flex; flex-wrap: wrap; justify-content: center; gap: 0 14px; }
+.ft-more { display: none; }
+.about p, .about li { font-size: 13px; line-height: 1.6; color: var(--text-dim); max-width: 68ch; }
+.about p { margin: 0 0 10px; }
+.about ul { margin: 0; padding-left: 18px; }
+.about a { color: var(--accent); }
+@media (max-width: 900px) {
+  .ft-links { display: none; }
+  .ft-more { display: inline-flex; text-decoration: underline; }
+  #app-footer a, .ft-more { min-height: 32px; }
+}
+@media print { #app-footer { display: none; } }

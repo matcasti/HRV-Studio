@@ -4,6 +4,13 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>HRV Studio — Análisis Profesional de Variabilidad Cardíaca</title>
+<meta name="description" content="Análisis de la variabilidad de la frecuencia cardíaca (HRV) en el navegador, sin instalar nada: limpieza de intervalos RR, índices de tiempo, frecuencia y no lineales, y reportes.">
+<meta property="og:type" content="website">
+<meta property="og:title" content="HRV Studio">
+<meta property="og:description" content="Análisis de la variabilidad de la frecuencia cardíaca (HRV) en el navegador, sin instalar nada: limpieza de intervalos RR, índices de tiempo, frecuencia y no lineales, y reportes.">
+<meta property="og:url" content="https://matcasti.github.io/HRV-Studio/">
+<meta property="og:locale" content="es_CL">
+<link rel="canonical" href="https://matcasti.github.io/HRV-Studio/">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=Outfit:wght@300;400;500;600&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
 <link href="css/style.css" rel="stylesheet">
@@ -465,17 +472,33 @@
             <button class="btn btn-danger btn-sm" onclick="App.clearAll()">🗑 Limpiar todo</button>
           </div>
         </div>
-        <div style="font-size:11px;color:var(--text-muted);margin-top:16px">HRV Studio v1.0 — Análisis client-side de VFC. Datos almacenados localmente en IndexedDB.</div>
+        <div class="settings-group about" id="acerca">
+          <div class="settings-group-title">Acerca de</div>
+          <p>HRV Studio v1.0. Lo hizo <a href="https://matcasti.github.io/matcasti/" target="_blank" rel="noopener">Matías Castillo-Aguilar</a>, kinesiólogo e investigador en neurociencia autonómica cardíaca en Punta Arenas, Chile. Tus grabaciones se guardan en este navegador y no se envían a ningún servidor.</p>
+          <p>Si quieres aprender a medir e interpretar la HRV, está el <a href="https://matcasti.github.io/matcasti/#cursos" target="_blank" rel="noopener">taller de HRV</a>. Las versiones largas de cómo funcionan los modelos están en el blog <a href="https://driftdiffusion.com/" target="_blank" rel="noopener">Drift &amp; Diffusion</a>, en inglés.</p>
+          <ul>
+            <li><a href="https://matcasti.github.io/CardioTrace/" target="_blank" rel="noopener">CardioTrace</a>: registro de intervalos RR en tiempo real.</li>
+            <li><a href="https://matcasti.github.io/SPARK-app/" target="_blank" rel="noopener">SPARK app</a>: estima los impulsos de tipo vagal y simpático a partir de los intervalos RR.</li>
+            <li><a href="https://matcasti.github.io/CardioCurveR/" target="_blank" rel="noopener">CardioCurveR</a>: modelos de curvas RR en R.</li>
+            <li><a href="https://matcasti.github.io/writR/" target="_blank" rel="noopener">writR</a>: pruebas estadísticas reportadas en estilo APA, en R.</li>
+            <li><a href="https://github.com/matcasti/HRV-Studio" target="_blank" rel="noopener">Código de HRV Studio</a> en GitHub.</li>
+          </ul>
+        </div>
       </div>
     </div>
   </div>
-  <footer id="app-footer" style="text-align:center;padding:4px 20px;font-size:11px;
-    color:var(--text-muted);border-top:1px solid var(--border);background:var(--surface);
-    flex-shrink:0;display:flex;align-items:center;justify-content:center;gap:6px;height:26px">
-    Hecho con <span style="color:var(--error)">❤</span> por
-    <strong style="color:var(--text-dim)">Matías Castillo-Aguilar</strong>
-    <span style="color:var(--border-light)">·</span>
-    HRV Studio v1.0
+  <footer id="app-footer">
+    <span>Hecho por <a href="https://matcasti.github.io/matcasti/" target="_blank" rel="noopener" class="ft-name">Matías Castillo-Aguilar</a></span>
+    <nav class="ft-links" aria-label="Otras herramientas de Matías Castillo-Aguilar">
+      <a href="https://matcasti.github.io/CardioTrace/" target="_blank" rel="noopener">CardioTrace</a>
+      <a href="https://matcasti.github.io/SPARK-app/" target="_blank" rel="noopener">SPARK app</a>
+      <a href="https://matcasti.github.io/CardioCurveR/" target="_blank" rel="noopener">CardioCurveR</a>
+      <a href="https://matcasti.github.io/writR/" target="_blank" rel="noopener">writR</a>
+      <a href="https://driftdiffusion.com/" target="_blank" rel="noopener">Drift &amp; Diffusion</a>
+      <a href="https://github.com/matcasti/HRV-Studio" target="_blank" rel="noopener">Código</a>
+    </nav>
+    <a href="https://matcasti.github.io/matcasti/#cursos" target="_blank" rel="noopener" class="ft-course">Taller de HRV</a>
+    <button type="button" class="ft-more" onclick="App.switchView('settings');document.getElementById('acerca').scrollIntoView()">Más</button>
   </footer>
 </div>
 
