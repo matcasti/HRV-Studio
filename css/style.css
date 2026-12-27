@@ -735,8 +735,8 @@ canvas { max-width: 100%; }
     left: -270px;
     top: 52px;
     width: 260px !important;
+    height: calc(100vh - 52px);
     height: calc(100dvh - 52px);
-    height: calc(100vh  - 52px);   /* iOS Safari fallback */
     z-index: 200;
     overflow-y: auto;
     box-shadow: none;
@@ -842,13 +842,12 @@ canvas { max-width: 100%; }
 @media (max-width: 640px) {
   .form-input, .form-select, .search-box input { font-size: 16px; }   /* evita el zoom automático de iOS */
 
-  /* ── Header: compact single row ── */
-  #header      { padding: 0 8px; min-height: 48px; height: auto; flex-wrap: wrap; gap: 4px; }
-  .logo-text   { display: none; }
-  .header-spacer { display: none; }
-  .nav-label   { display: none; }
-  .header-nav  { margin-left: 0; flex: 1; justify-content: space-around; }
-  .nav-btn     { padding: 8px; font-size: 17px; }
+  /* ── Encabezado: marca e importar arriba, secciones con su nombre abajo ── */
+  #header      { padding: 6px 8px 0; height: 98px; flex-wrap: wrap; gap: 0 8px; align-content: space-between; }
+  .header-nav  { order: 5; flex: 1 0 100%; margin: 0; gap: 0; }
+  .nav-btn     { flex: 1; min-width: 0; flex-direction: column; gap: 3px; padding: 6px 0; font-size: 11px; border-radius: 8px 8px 0 0; }
+  .nav-btn .ico { width: 17px; height: 17px; }
+  #sidebar     { top: 98px; height: calc(100vh - 98px); height: calc(100dvh - 98px); }
   .header-actions .icon-btn { display: none; }   /* están en Ajustes y en Exportar */
 
   /* ── Library ── */
@@ -862,8 +861,8 @@ canvas { max-width: 100%; }
   .modal-overlay { align-items: flex-end; }
   .modal {
     border-radius: 16px 16px 0 0 !important;
+    max-height: 92vh;
     max-height: 92dvh;
-    max-height: 92vh;   /* fallback */
   }
 
   /* ── Import ── */
@@ -912,7 +911,6 @@ canvas { max-width: 100%; }
 /* ≤ 340px */
 @media (max-width: 340px) {
   .metric-grid { grid-template-columns: 1fr; }
-  .nav-btn { padding: 6px; }
 }
 
 /* ── Pie: enlaces al resto del trabajo ─────────────────────────── */

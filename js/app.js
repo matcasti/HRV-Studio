@@ -1,7 +1,7 @@
 
 // HRV Studio: análisis de la variabilidad de la frecuencia cardíaca en el navegador.
 
-const APP_VERSION = '1.1.2';
+const APP_VERSION = '1.1.3';
 
 /** Escapa texto que viene de archivos o formularios antes de ponerlo en HTML. */
 function esc(v) {
@@ -2641,7 +2641,7 @@ const IO = {
       .rf{background:#f1f5fb;padding:18px 44px;border-top:1px solid #d8e2f0;font-size:10.5px;color:#6a7d96;line-height:1.8}
       .rf strong{color:#4a5e78}
       /* PRINT */
-      @media (max-width:640px){.rh,.rb,.rf{padding-left:18px;padding-right:18px}.page{margin:0;border-radius:0}.ch2col,.ch2col-big,.win-chart-pair{grid-template-columns:1fr}.sec{overflow-x:auto}}
+      @media (max-width:640px){.rh,.rb,.rf{padding-left:18px;padding-right:18px}.page{margin:0;border-radius:0}.ch2col,.ch2col-big,.win-chart-pair{grid-template-columns:minmax(0,1fr)}.sec{overflow-x:auto}}
       @media print{
         body{background:#fff}
         .page{box-shadow:none;border-radius:0;max-width:100%;margin:0}
