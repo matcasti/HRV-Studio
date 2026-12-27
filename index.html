@@ -15,7 +15,7 @@
 <link rel="canonical" href="https://matcasti.github.io/HRV-Studio/">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=Outfit:wght@300;400;500;600&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
-<link href="css/style.css?v=1.1.0" rel="stylesheet">
+<link href="css/style.css?v=1.1.1" rel="stylesheet">
 <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
 </head>
 <body>
@@ -160,10 +160,10 @@
         </div>
         <!-- Mobile-only tab bar: Métricas / Gráficos -->
         <div class="mobile-section-tabs" id="analyzeTabBar">
-          <button class="mst-btn active" data-tab="metrics" onclick="App.switchAnalyzeTab('metrics')">
+          <button class="mst-btn active" aria-pressed="true" data-tab="metrics" onclick="App.switchAnalyzeTab('metrics')">
             <span class="mst-icon"><svg class="ico" aria-hidden="true"><use href="#i-chart"/></svg></span>Métricas
           </button>
-          <button class="mst-btn" data-tab="charts" onclick="App.switchAnalyzeTab('charts')">
+          <button class="mst-btn" aria-pressed="false" data-tab="charts" onclick="App.switchAnalyzeTab('charts')">
             <span class="mst-icon"><svg class="ico" aria-hidden="true"><use href="#i-wave"/></svg></span>Gráficos
           </button>
         </div>
@@ -199,10 +199,10 @@
 
         <!-- Mobile-only tab bar: Herramientas / Gráfico -->
         <div class="mobile-section-tabs" id="cleanTabBar">
-          <button class="mst-btn active" data-tab="tools" onclick="App.switchCleanTab('tools')">
+          <button class="mst-btn active" aria-pressed="true" data-tab="tools" onclick="App.switchCleanTab('tools')">
             <span class="mst-icon"><svg class="ico" aria-hidden="true"><use href="#i-broom"/></svg></span>Herramientas
           </button>
-          <button class="mst-btn" data-tab="chart" onclick="App.switchCleanTab('chart')">
+          <button class="mst-btn" aria-pressed="false" data-tab="chart" onclick="App.switchCleanTab('chart')">
             <span class="mst-icon"><svg class="ico" aria-hidden="true"><use href="#i-wave"/></svg></span>Gráfico RR
           </button>
         </div>
@@ -344,9 +344,9 @@
           <p style="font-size:13px;color:var(--text-dim)" id="exportRecordingName">Primero abre una grabación desde la biblioteca</p>
         </div>
         <div class="tabs" style="padding:0;margin-bottom:20px">
-          <button class="tab-btn active" onclick="UI.switchExportTab('single',this)">Grabación actual</button>
-          <button class="tab-btn" onclick="UI.switchExportTab('batch',this)">Varias grabaciones</button>
-          <button class="tab-btn" onclick="UI.switchExportTab('backup',this)">Copia de seguridad</button>
+          <button class="tab-btn active" aria-pressed="true" onclick="UI.switchExportTab('single',this)">Grabación actual</button>
+          <button class="tab-btn" aria-pressed="false" onclick="UI.switchExportTab('batch',this)">Varias grabaciones</button>
+          <button class="tab-btn" aria-pressed="false" onclick="UI.switchExportTab('backup',this)">Copia de seguridad</button>
         </div>
         <div id="exportTabSingle" class="tab-content active">
           <div class="export-grid" id="exportCards"></div>
@@ -734,7 +734,7 @@
             <input type="checkbox" id="dataExportColRR" checked> Intervalo RR
           </label>
           <label style="display:flex;align-items:center;gap:6px;font-size:13px;cursor:pointer;user-select:none">
-            <input type="checkbox" id="dataExportColHR" checked> Frecuencia cardíaca (bpm)
+            <input type="checkbox" id="dataExportColHR" checked> Frecuencia cardíaca (lpm)
           </label>
           <label style="display:flex;align-items:center;gap:6px;font-size:13px;cursor:pointer;user-select:none">
             <input type="checkbox" id="dataExportColCum" checked> Tiempo acumulado
@@ -800,6 +800,6 @@
 <!-- Floating metric info tooltip -->
 <div id="infoTooltip" role="tooltip" hidden></div>
 
-<script src="js/app.js?v=1.1.0"></script>
+<script src="js/app.js?v=1.1.1"></script>
 </body>
 </html>

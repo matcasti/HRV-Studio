@@ -128,7 +128,6 @@ body {
 .sidebar-section-title {
   font-size: 11px; font-weight: 600; letter-spacing: 1.2px;
   text-transform: uppercase; color: var(--text-muted); margin-bottom: 8px;
-  padding: 0 4px;
 }
 .sidebar-scroll { flex: 1; overflow-y: auto; }
 .folder-tree { padding: 8px 0; }
@@ -427,7 +426,7 @@ canvas { max-width: 100%; }
   padding: 10px 14px; border-bottom: 2px solid transparent;
   font-size: 13px; font-weight: 500; color: var(--text-dim);
   cursor: pointer; transition: all 0.15s; white-space: nowrap;
-  background: none; border-top: none; border-left: none; border-right: none;
+  background: none; border-top: none; border-left: none; border-right: none; font-family: inherit;
 }
 .tab-btn:hover { color: var(--text); }
 .tab-btn.active { color: var(--accent); border-bottom-color: var(--accent); }
@@ -550,7 +549,10 @@ canvas { max-width: 100%; }
 .seg-table th, .seg-table td { padding: 6px 10px; border-bottom: 1px solid var(--border); text-align: left; white-space: nowrap; }
 .seg-table thead th { color: var(--text-dim); font-weight: 600; }
 .seg-table tbody th { font-weight: 500; color: var(--text); position: sticky; left: 0; background: var(--card); }
-.seg-table .num, .seg-table td { text-align: right; font-family: 'JetBrains Mono', monospace; }
+.seg-table td { font-family: 'JetBrains Mono', monospace; }
+.seg-table .num, .seg-table thead th:nth-child(n+3) { text-align: right; }
+.band-legend { display: flex; gap: 10px; font-size: 11px; color: var(--text-dim); }
+.band-legend i { display: inline-block; width: 9px; height: 9px; border-radius: 2px; margin-right: 4px; }
 .sliding-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
 /* ===== METRIC INFO ICON & FLOATING TOOLTIP ===== */
 .mi-info {
@@ -672,7 +674,6 @@ canvas { max-width: 100%; }
   .analyze-left { width: 440px; }
   .clean-tools  { width: 360px; }
   .library-grid { grid-template-columns: repeat(auto-fill, minmax(360px, 1fr)); }
-  .charts-grid  { grid-template-columns: 1fr 1fr 1fr; }
 }
 
 /* ─────────────────────────────────────
@@ -681,7 +682,6 @@ canvas { max-width: 100%; }
 @media (min-width: 1600px) and (max-width: 2199px) {
   .analyze-left { width: 380px; }
   .library-grid { grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); }
-  .charts-grid  { grid-template-columns: 1fr 1fr 1fr; }
 }
 
 /* ─────────────────────────────────────

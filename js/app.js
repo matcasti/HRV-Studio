@@ -1,7 +1,7 @@
 
 // HRV Studio: análisis de la variabilidad de la frecuencia cardíaca en el navegador.
 
-const APP_VERSION = '1.1.0';
+const APP_VERSION = '1.1.1';
 
 /** Escapa texto que viene de archivos o formularios antes de ponerlo en HTML. */
 function esc(v) {
@@ -930,37 +930,23 @@ const Charts = {
     };
   },
 
-  renderTachogram(rrMs) {
-    this.destroyChart('tachogramChart');
-    const ctx = this.getCtx('tachogramChart');
-    if (!ctx) return;
-    const display = rrMs;
-    const labels = display.map((_, i) => i + 1);
-    state.charts.tachogramChart = new Chart(ctx, {
-      type: 'line',
-      data: {
-        labels,
-        datasets: [{
-          data: display, borderColor: this.accent(), borderWidth: 1.2,
-          pointRadius: 0, fill: false, tension: 0
-        }]
-      },
-      options: {
-        ...this.baseOptions(),
-        plugins: { ...this.baseOptions().plugins,
-          tooltip: { ...this.baseOptions().plugins.tooltip,
-            callbacks: {
-              title: ([{dataIndex}]) => `Latido #${dataIndex + 1}`,
-              label: ({raw}) => `RR: ${Math.round(raw)} ms (${(60000/raw).toFixed(1)} lpm)`
-            }
-          }
-        },
-        scales: {
-          x: { ...this.baseOptions().scales.x, title: { display: true, text: 'Latido #', color: this.textDim(), font: { size: 11 } } },
-          y: { ...this.baseOptions().scales.y, title: { display: true, text: 'RR (ms)', color: this.textDim(), font: { size: 11 } } }
-        }
-      }
-    });
+  /** Marcas redondas entre dos valores (1, 2, 2.5 o 5 por potencia de diez). */
+  ticks(lo, hi, want = 4) {
+    const raw = (hi - lo) / want, p = 10 ** Math.floor(Math.log10(raw));
+    const step = [1, 2, 2.5, 5, 10].find(k => k * p >= raw) * p;
+    const out = [];
+    for (let k = Math.ceil(lo / step); k * step <= hi + step * 1e-9; k++) out.push(+(k * step).toFixed(6));
+    return out;
+  },
+  /** Igual, para el número de latido: empieza en 1. */
+  beatTicks(n, want = 5) { return [1, ...this.ticks(1, n, want).filter(b => b > n * 0.06)]; },
+
+  /** Cuenta los valores en intervalos de ancho fijo, de menor a mayor. */
+  histogram(values, width) {
+    const first = Math.floor(minOf(values) / width), last = Math.floor(maxOf(values) / width);
+    const counts = new Array(last - first + 1).fill(0);
+    for (const v of values) counts[Math.floor(v / width) - first]++;
+    return { labels: counts.map((_, i) => String((first + i) * width)), counts };
   },
 
   renderPoincare(rrMs, td) {
@@ -968,17 +954,25 @@ const Charts = {
     if (!canvas) return;
     const W = canvas.offsetWidth || 280, H = canvas.offsetHeight || 280;
     const ctx = this.fit(canvas, W, H);
-    const pad = 32;
+    // Mismo largo en los dos ejes: la forma de la nube es lo que se interpreta
+    const padL = 48, padB = 36, side = Math.min(W - padL - 12, H - padB - 10);
+    const x0 = padL + (W - padL - 12 - side) / 2, y0 = H - padB;
     const minV = minOf(rrMs) * 0.97, maxV = maxOf(rrMs) * 1.03;
-    const scale = v => pad + ((v - minV) / (maxV - minV)) * (W - 2 * pad);
-    const scaleY = v => H - pad - ((v - minV) / (maxV - minV)) * (H - 2 * pad);
+    const scale = v => x0 + ((v - minV) / (maxV - minV)) * side;
+    const scaleY = v => y0 - ((v - minV) / (maxV - minV)) * side;
     // Background
     ctx.fillStyle = getComputedStyle(document.documentElement).getPropertyValue('--card').trim();
     ctx.fillRect(0, 0, W, H);
     // Axes
     ctx.strokeStyle = this.border(); ctx.lineWidth = 0.5;
-    ctx.beginPath(); ctx.moveTo(pad, pad); ctx.lineTo(pad, H - pad); ctx.stroke();
-    ctx.beginPath(); ctx.moveTo(pad, H - pad); ctx.lineTo(W - pad, H - pad); ctx.stroke();
+    const marks = this.ticks(minV, maxV, 3);
+    ctx.beginPath();
+    for (const v of marks) {
+      ctx.moveTo(scale(v), y0 - side); ctx.lineTo(scale(v), y0);
+      ctx.moveTo(x0, scaleY(v)); ctx.lineTo(x0 + side, scaleY(v));
+    }
+    ctx.moveTo(x0, y0 - side); ctx.lineTo(x0, y0); ctx.lineTo(x0 + side, y0);
+    ctx.stroke();
     // Identity line
     ctx.strokeStyle = 'rgba(255,160,32,0.3)'; ctx.setLineDash([4, 4]);
     ctx.beginPath(); ctx.moveTo(scale(minV), scaleY(minV)); ctx.lineTo(scale(maxV), scaleY(maxV)); ctx.stroke();
@@ -1009,13 +1003,23 @@ const Charts = {
     }
     // Labels
     ctx.fillStyle = this.textDim(); ctx.font = '11px JetBrains Mono';
+    ctx.textAlign = 'right';
+    for (const v of marks) ctx.fillText(v, x0 - 5, scaleY(v) + 4);
     ctx.textAlign = 'center';
-    ctx.fillText(Math.round(minV), pad, H - 18); ctx.fillText(Math.round(maxV), W - pad, H - 18);
-    ctx.fillText('RR n (ms)', W / 2, H - 5);
-    ctx.save(); ctx.translate(14, H / 2); ctx.rotate(-Math.PI / 2);
+    for (const v of marks) ctx.fillText(v, scale(v), y0 + 14);
+    ctx.fillText('RR n (ms)', x0 + side / 2, H - 5);
+    ctx.save(); ctx.translate(x0 - 38, y0 - side / 2); ctx.rotate(-Math.PI / 2);
     ctx.fillText('RR n+1 (ms)', 0, 0); ctx.restore();
     ctx.textAlign = 'left';
   },
+
+  /** Posición de 0.05, 0.10, 0.15 Hz… en la lista de frecuencias. */
+  hzTicks(freqs) {
+    const out = [];
+    for (let i = 1; i < freqs.length; i++) if (Math.floor(freqs[i] / 0.05 + 1e-9) > Math.floor(freqs[i - 1] / 0.05 + 1e-9)) out.push({ value: i });
+    return out;
+  },
+  togglePSDScale() { state.psdFull = !state.psdFull; App._redrawAnalysis(); },
 
   renderPSD(fd, rrMs) {
     this.destroyChart('psdChart');
@@ -1026,11 +1030,21 @@ const Charts = {
     if (!src || src.length < 30) return;
     const ls = LombScargle.compute(src, state.settings);
     if (!ls) return;
-    const { freqs, psd: power } = ls;
+    const { freqs, psd: power } = ls, s = state.settings;
+    // En registros con tendencia la VLF es cientos de veces mayor y aplasta LF y HF:
+    // la escala sigue a LF y HF, y un botón muestra la potencia completa.
+    let top = 0, all = 0;
+    freqs.forEach((f, i) => { if (power[i] > all) all = power[i]; if (f >= s.lfMin && power[i] > top) top = power[i]; });
+    const cropped = top > 0 && all > top * 3;
+    const btn = document.getElementById('psdScaleBtn');
+    if (btn) {
+      btn.hidden = !cropped;
+      btn.textContent = state.psdFull ? 'Ajustar a LF y HF' : 'Ver VLF completa';
+    }
     const bgColors = freqs.map(f => {
-      if (f >= state.settings.vlfMin && f < state.settings.vlfMax) return 'rgba(100,136,255,0.3)';
-      if (f >= state.settings.lfMin && f < state.settings.lfMax) return 'rgba(255,160,32,0.35)';
-      if (f >= state.settings.hfMin && f < state.settings.hfMax) return 'rgba(0,194,212,0.35)';
+      if (f >= state.settings.vlfMin && f < state.settings.vlfMax) return 'rgba(100,136,255,0.6)';
+      if (f >= state.settings.lfMin && f < state.settings.lfMax) return 'rgba(255,160,32,0.8)';
+      if (f >= state.settings.hfMin && f < state.settings.hfMax) return 'rgba(0,178,198,0.8)';
       return 'rgba(60,80,100,0.1)';
     });
     state.charts.psdChart = new Chart(ctx, {
@@ -1052,8 +1066,11 @@ const Charts = {
         },
         scales: {
           x: { ...this.baseOptions().scales.x, title: { display: true, text: 'Frecuencia (Hz)', color: this.textDim(), font: { size: 11 } },
-            ticks: { maxTicksLimit: 8, ...this.baseOptions().scales.x.ticks } },
-          y: { ...this.baseOptions().scales.y, title: { display: true, text: 'Potencia (ms²/Hz)', color: this.textDim(), font: { size: 11 } } }
+            ticks: { ...this.baseOptions().scales.x.ticks, autoSkip: false, callback: v => (Math.round(freqs[v] / 0.05) * 0.05).toFixed(2) },
+            afterBuildTicks: axis => { axis.ticks = this.hzTicks(freqs); } },
+          y: { ...this.baseOptions().scales.y, ...(cropped && !state.psdFull ? { max: top * 1.1 } : {}),
+            ticks: { ...this.baseOptions().scales.y.ticks, maxTicksLimit: 6, callback: v => cropped && !state.psdFull && v > top * 1.09 ? '' : Number(v).toLocaleString('es-CL') },
+            title: { display: true, text: 'Potencia (ms²/Hz)', color: this.textDim(), font: { size: 11 } } }
         }
       }
     });
@@ -1064,19 +1081,13 @@ const Charts = {
     const ctx = this.getCtx('histChart');
     if (!ctx) return;
     const binW = 20;
-    const min = Math.floor(minOf(rrMs) / binW) * binW;
-    const max = Math.ceil(maxOf(rrMs) / binW) * binW;
-    const bins = {};
-    for (let b = min; b <= max; b += binW) bins[b] = 0;
-    for (const r of rrMs) { const b = Math.floor(r / binW) * binW; if (bins[b] !== undefined) bins[b]++; }
-    const labels = Object.keys(bins).map(Number);
-    const data = Object.values(bins);
+    const { labels, counts } = this.histogram(rrMs, binW);
     const accent = this.accent();
     state.charts.histChart = new Chart(ctx, {
       type: 'bar',
       data: {
-        labels: labels.map(l => l + ''),
-        datasets: [{ data, backgroundColor: accent + 'AA', borderColor: accent, borderWidth: 1, barPercentage: 0.95, categoryPercentage: 1 }]
+        labels,
+        datasets: [{ data: counts, backgroundColor: accent + 'AA', borderColor: accent, borderWidth: 1, barPercentage: 0.95, categoryPercentage: 1 }]
       },
       options: {
         ...this.baseOptions(),
@@ -1096,18 +1107,13 @@ const Charts = {
     const diffs = [];
     for (let i = 1; i < rrMs.length; i++) diffs.push(rrMs[i] - rrMs[i - 1]);
     const binW = 10;
-    const min = Math.floor(minOf(diffs) / binW) * binW;
-    const max = Math.ceil(maxOf(diffs) / binW) * binW;
-    const bins = {};
-    for (let b = min; b <= max; b += binW) bins[b] = 0;
-    for (const d of diffs) { const b = Math.floor(d / binW) * binW; if (bins[b] !== undefined) bins[b]++; }
-    const labels = Object.keys(bins).map(Number);
+    const { labels, counts } = this.histogram(diffs, binW);
     const sec = this.secondary();
     state.charts.diffHistChart = new Chart(ctx, {
       type: 'bar',
       data: {
-        labels: labels.map(l => l + ''),
-        datasets: [{ data: Object.values(bins), backgroundColor: sec + 'AA', borderColor: sec, borderWidth: 1, barPercentage: 0.95, categoryPercentage: 1 }]
+        labels,
+        datasets: [{ data: counts, backgroundColor: sec + 'AA', borderColor: sec, borderWidth: 1, barPercentage: 0.95, categoryPercentage: 1 }]
       },
       options: {
         ...this.baseOptions(),
@@ -1146,13 +1152,14 @@ const Charts = {
 
     // Grid
     ctx.strokeStyle = this.border(); ctx.lineWidth = 0.5;
-    for (let i = 0; i <= 5; i++) {
-      const y = pad.t + (i / 5) * plotH;
-      const v = maxV - (i / 5) * (maxV - minV);
+    ctx.textAlign = 'right';
+    for (const v of this.ticks(minV, maxV, 5)) {
+      const y = toY(v);
       ctx.beginPath(); ctx.moveTo(pad.l, y); ctx.lineTo(W - pad.r, y); ctx.stroke();
       ctx.fillStyle = this.textDim(); ctx.font = '11px JetBrains Mono';
-      ctx.fillText(Math.round(v), 8, y + 4);
+      ctx.fillText(v, pad.l - 6, y + 4);
     }
+    ctx.textAlign = 'left'; ctx.fillText('RR (ms)', 6, 12);
 
     ctx.strokeStyle = this.accent(); ctx.lineWidth = 1;
     this.trace(ctx, rrMs, toX, toY, plotW, removed);
@@ -1173,10 +1180,7 @@ const Charts = {
 
     // X axis label
     ctx.fillStyle = this.textDim(); ctx.font = '11px JetBrains Mono'; ctx.textAlign = 'center';
-    for (let i = 0; i <= 4; i++) {
-      const b = Math.round(i / 4 * (n - 1));
-      ctx.fillText(b + 1, toX(b), H - 20);
-    }
+    for (const b of this.beatTicks(n)) ctx.fillText(b, toX(b - 1), H - 20);
     ctx.fillText('Latido', pad.l + plotW / 2, H - 5);
     ctx.textAlign = 'left';
 
@@ -1208,15 +1212,14 @@ const Charts = {
 
     // Grid lines
     ctx.strokeStyle = this.border(); ctx.lineWidth = 0.5;
-    for (let i = 0; i <= 4; i++) {
-      const y = pad.t + i / 4 * pH;
-      const v = maxV - i / 4 * (maxV - minV);
+    for (const v of this.ticks(minV, maxV, 4)) {
+      const y = toY(v);
       ctx.beginPath(); ctx.moveTo(pad.l, y); ctx.lineTo(W - pad.r, y); ctx.stroke();
       ctx.fillStyle = this.textDim(); ctx.font = '11px JetBrains Mono';
       ctx.textAlign = 'right';
-      ctx.fillText(Math.round(v), pad.l - 5, y + 4);
+      ctx.fillText(v, pad.l - 5, y + 4);
     }
-    ctx.textAlign = 'left';
+    ctx.textAlign = 'left'; ctx.fillText('RR (ms)', 4, 9);
 
     // Existing windows
     for (const win of windows) {
@@ -1252,10 +1255,7 @@ const Charts = {
 
     // X-axis tick labels
     ctx.fillStyle = this.textDim(); ctx.font = '11px JetBrains Mono'; ctx.textAlign = 'center';
-    for (let i = 0; i <= 4; i++) {
-      const b = Math.round(i / 4 * (n - 1));
-      ctx.fillText(b + 1, toX(b), H - 19);
-    }
+    for (const b of this.beatTicks(n)) ctx.fillText(b, toX(b - 1), H - 19);
     ctx.fillText('Latido', pad.l + pW / 2, H - 5);
     ctx.textAlign = 'left';
 
@@ -2535,6 +2535,16 @@ const IO = {
   _buildStandaloneReportHTML(rec, clinical = state.reportClinical) {
     const m    = MathUtils.fmt;
     const meta = Object.fromEntries(Object.entries(rec.metadata || {}).map(([k, v]) => [k, esc(v)]));
+    // Solo los datos que se ingresaron: dos por fila, y los textos largos en su propia fila
+    const mins = rec.td?.totalDuration ? (rec.td.totalDuration / 60).toFixed(1) + ' min' : '';
+    const short = [['Paciente / ID', meta.name], ['Código de estudio', meta.id], ['Fecha de nacimiento', meta.dob], ['Sexo', meta.sex],
+      ['Edad', meta.age && meta.age + ' años'], ['Peso', meta.weight && meta.weight + ' kg'], ['Altura', meta.height && meta.height + ' cm'],
+      ['Duración', meta.duration || mins]].filter(([, v]) => v);
+    const subject = short.reduce((h, [k, v], i) => i % 2
+        ? h + `<th>${k}</th><td>${v}</td></tr>`
+        : h + `<tr><th>${k}</th><td${i === short.length - 1 ? ' colspan="3"' : ''}>${v}</td>${i === short.length - 1 ? '</tr>' : ''}`, '') +
+      [['Condición / Protocolo', meta.condition], ['Medicamentos', meta.meds], ['Institución / Estudio', meta.institution], ['Notas clínicas', meta.notes]]
+        .filter(([, v]) => v).map(([k, v]) => `<tr><th>${k}</th><td colspan="3">${v}</td></tr>`).join('');
     const { td, fd, nl, comp } = rec;
     const rr   = rec.cleanRR || rec.rrMs;
     const ls     = rr && rr.length >= 30  ? LombScargle.compute(rr, state.settings) : null;
@@ -2551,7 +2561,7 @@ const IO = {
         const wc     = w.analysis.comp;
         return {
           label:  w.label,  color:  safeColor(w.color),
-          rr:     slice.slice(0, 1000),
+          rr:     slice.slice(0, 20000).map(v => +v.toFixed(1)),
           psdF:   wLs ? wLs.freqs : null,
           psdP:   wLs ? wLs.psd   : null,
           vlfMin: state.settings.vlfMin, vlfMax: state.settings.vlfMax,
@@ -2642,6 +2652,7 @@ const IO = {
       .chart-label{font-size:9.5px;font-weight:700;letter-spacing:1.4px;text-transform:uppercase;color:#4a5e78;margin-bottom:8px}
       .ch2col{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-bottom:14px}
       .ch2col-big{display:grid;grid-template-columns:3fr 2fr;gap:14px}
+      .chart-note{font-size:9.5px;color:#6b7d95;margin-top:6px}
       .chart-legend{font-size:9px;color:#8a9bb8;margin-bottom:6px;display:flex;gap:10px;flex-wrap:wrap}
         /* ── Section dividers ── */
         .sec-divider{margin:28px 0 20px;padding:14px 22px;
@@ -2703,31 +2714,7 @@ const IO = {
         <div class="sec-title"><span class="sec-title-bar"></span>Sujeto y protocolo</div>
         <table class="pt-table">
           <tbody>
-            <tr>
-              <th>Paciente / ID</th><td ${!meta.name?'class="nd"':''}>${meta.name||'—'}</td>
-              <th>Código de estudio</th><td ${!meta.id?'class="nd"':''}>${meta.id||'—'}</td>
-            </tr>
-            <tr>
-              <th>Fecha de nacimiento</th><td ${!meta.dob?'class="nd"':''}>${meta.dob||'—'}</td>
-              <th>Sexo</th><td ${!meta.sex?'class="nd"':''}>${meta.sex||'—'}</td>
-            </tr>
-            <tr>
-              <th>Edad</th><td ${!meta.age?'class="nd"':''}>${meta.age ? meta.age+' años' : '—'}</td>
-              <th>Peso / Altura</th>
-              <td ${(!meta.weight&&!meta.height)?'class="nd"':''}>${meta.weight ? meta.weight+' kg' : '—'} / ${meta.height ? meta.height+' cm' : '—'}</td>
-            </tr>
-            <tr>
-              <th>Condición / Protocolo</th><td ${!meta.condition?'class="nd"':''}>${meta.condition||'—'}</td>
-              <th>Duración</th>
-              <td ${(!meta.duration&&!td?.totalDuration)?'class="nd"':''}>${meta.duration || (td?.totalDuration ? (td.totalDuration/60).toFixed(1)+' min' : '—')}</td>
-            </tr>
-            <tr>
-              <th>Medicamentos</th><td colspan="3" ${!meta.meds?'class="nd"':''}>${meta.meds||'—'}</td>
-            </tr>
-            <tr>
-              <th>Institución / Estudio</th><td colspan="3" ${!meta.institution?'class="nd"':''}>${meta.institution||'—'}</td>
-            </tr>
-            ${meta.notes ? `<tr><th>Notas clínicas</th><td colspan="3">${meta.notes}</td></tr>` : ''}
+            ${subject}
           </tbody>
         </table>
       </div>
@@ -2866,7 +2853,7 @@ const IO = {
       
       </div>
       <script id="hrv-chart-data" type="application/json">${JSON.stringify({
-        rr:       rr ? Array.from(rr.slice(0, 2000)) : [],
+        rr:       rr ? Array.from(rr, v => +v.toFixed(1)) : [],
         psdF:     ls ? ls.freqs : null,
         psdP:     ls ? ls.psd   : null,
         vlfMin:   state.settings.vlfMin, vlfMax: state.settings.vlfMax,
@@ -2894,12 +2881,28 @@ const IO = {
           try{rPSD();}     catch(e){}
           try{rPoincare();}catch(e){}
         });
+        // Mínimo y máximo sin pasar la serie como argumentos: un Holter tiene 100 mil latidos
+        function ext(a){ var lo=Infinity,hi=-Infinity; for(var i=0;i<a.length;i++){ if(a[i]<lo)lo=a[i]; if(a[i]>hi)hi=a[i]; } return [lo,hi]; }
+        // La escala sigue a LF y HF cuando la VLF las deja fuera de la vista
+        function psdAxes(F,P,lf,el){
+          var top=0,all=0,i;
+          for(i=0;i<F.length;i++){ if(P[i]>all)all=P[i]; if(F[i]>=lf&&P[i]>top)top=P[i]; }
+          var crop=top>0&&all>top*3,marks=[];
+          for(i=1;i<F.length;i++) if(Math.floor(F[i]/.05+1e-9)>Math.floor(F[i-1]/.05+1e-9)) marks.push({value:i});
+          if(crop){ var n=document.createElement('div'); n.className='chart-note';
+            n.textContent='Escala ajustada a LF y HF: la VLF sigue fuera del gráfico.'; el.parentElement.parentElement.appendChild(n); }
+          return ax(
+            {title:{display:true,text:'Frecuencia (Hz)',color:C.t,font:{size:9}},afterBuildTicks:function(a){a.ticks=marks;},
+              ticks:{color:C.t,font:BF,autoSkip:false,maxRotation:0,callback:function(v){return (Math.round(F[v]/.05)*.05).toFixed(2);}}},
+            Object.assign({title:{display:true,text:'ms\u00B2/Hz',color:C.t,font:{size:9}},
+              ticks:{color:C.t,font:BF,maxTicksLimit:6,callback:function(v){return crop&&v>top*1.09?'':Number(v).toLocaleString('es-CL');}}},crop?{max:top*1.1}:{}));
+        }
         function rTacho(){
           var el=document.getElementById('rpt-tacho');
           if(!el||!D.rr.length||typeof Chart==='undefined') return;
           new Chart(el,{type:'line',
-            data:{labels:D.rr.map(function(_,i){return i+1;}),
-              datasets:[{data:D.rr,borderColor:C.a,borderWidth:1.2,pointRadius:0,fill:false,tension:0}]},
+            data:{labels:D.rr.slice(0,2000).map(function(_,i){return i+1;}),
+              datasets:[{data:D.rr.slice(0,2000),borderColor:C.a,borderWidth:1.2,pointRadius:0,fill:false,tension:0}]},
             options:ax(
               {title:{display:true,text:'Latido',color:C.t,font:{size:9}}},
               {title:{display:true,text:'RR (ms)',color:C.t,font:{size:9}}})});
@@ -2907,11 +2910,9 @@ const IO = {
         function rHist(){
           var el=document.getElementById('rpt-hist');
           if(!el||!D.rr.length||typeof Chart==='undefined') return;
-          var bW=20,mn=Math.floor(Math.min.apply(null,D.rr)/bW)*bW;
-          var mx=Math.ceil(Math.max.apply(null,D.rr)/bW)*bW;
-          var bins={};
-          for(var b=mn;b<=mx;b+=bW) bins[b]=0;
-          D.rr.forEach(function(v){ var b=Math.floor(v/bW)*bW; if(bins[b]!==undefined)bins[b]++; });
+          var bW=20,bins={},R=ext(D.rr);
+          for(var b=Math.floor(R[0]/bW)*bW;b<=R[1];b+=bW) bins[b]=0;
+          D.rr.forEach(function(v){ bins[Math.floor(v/bW)*bW]++; });
           new Chart(el,{type:'bar',
             data:{labels:Object.keys(bins),
               datasets:[{data:Object.values(bins),backgroundColor:C.a+'AA',borderColor:C.a,borderWidth:1,barPercentage:1,categoryPercentage:1}]},
@@ -2931,32 +2932,36 @@ const IO = {
           new Chart(el,{type:'bar',
             data:{labels:D.psdF.map(function(f){return f.toFixed(3);}),
               datasets:[{data:D.psdP,backgroundColor:bg,borderColor:'transparent',borderWidth:0,barPercentage:1.2,categoryPercentage:1}]},
-            options:ax(
-              {title:{display:true,text:'Frecuencia (Hz)',color:C.t,font:{size:9}},ticks:{color:C.t,font:BF,maxTicksLimit:8}},
-              {title:{display:true,text:'ms\u00B2/Hz',color:C.t,font:{size:9}}})});
+            options:psdAxes(D.psdF,D.psdP,D.lfMin,el)});
         }
-        function rPoincare(){
-          var cv=document.getElementById('rpt-poincare');
-          if(!cv||!D.rr.length) return;
-          var W=cv.offsetWidth||250,H=cv.offsetHeight||200;
-          cv.width=W; cv.height=H;
-          var ctx=cv.getContext('2d'),pad=26;
-          var mn=Math.min.apply(null,D.rr)*.97,mx=Math.max.apply(null,D.rr)*1.03;
-          var sX=function(v){return pad+(v-mn)/(mx-mn)*(W-2*pad);};
-          var sY=function(v){return H-pad-(v-mn)/(mx-mn)*(H-2*pad);};
-          ctx.fillStyle='#f7fafd'; ctx.fillRect(0,0,W,H);
-          ctx.strokeStyle='#d8e2f0'; ctx.lineWidth=.5;
-          ctx.beginPath(); ctx.moveTo(pad,pad); ctx.lineTo(pad,H-pad);
-          ctx.moveTo(pad,H-pad); ctx.lineTo(W-pad,H-pad); ctx.stroke();
-          ctx.strokeStyle='rgba(192,120,0,.3)'; ctx.setLineDash([4,4]); ctx.lineWidth=.8;
-          ctx.beginPath(); ctx.moveTo(sX(mn),sY(mn)); ctx.lineTo(sX(mx),sY(mx)); ctx.stroke();
-          ctx.setLineDash([]);
-          ctx.fillStyle='rgba(20,87,184,.42)';
-          var pts=Math.min(D.rr.length-1,900);
-          for(var i=0;i<pts;i++){ctx.beginPath();ctx.arc(sX(D.rr[i]),sY(D.rr[i+1]),1.8,0,6.283);ctx.fill();}
-          ctx.fillStyle=C.t; ctx.font='9px JetBrains Mono,monospace'; ctx.textAlign='center';
-          ctx.fillText('RR(n)',W/2,H-3);
-          ctx.save(); ctx.translate(10,H/2); ctx.rotate(-1.5708); ctx.fillText('RR(n+1)',0,0); ctx.restore();
+        function rPoincare(){ poincare(document.getElementById('rpt-poincare'),D.rr,'#1457b8',200); }
+        function poincare(cv,rr,color,H){
+          if(!cv||rr.length<2) return;
+          var W=cv.parentElement.clientWidth-parseFloat(getComputedStyle(cv.parentElement).paddingLeft)*2||300;
+          var k=Math.max(2,window.devicePixelRatio||1);
+          cv.width=W*k; cv.height=H*k; cv.style.width=W+'px'; cv.style.height=H+'px';
+          var c=cv.getContext('2d'); c.scale(k,k);
+          var E=ext(rr),mn=E[0]*.97,mx=E[1]*1.03,side=Math.min(W-56,H-40);
+          var x0=44+(W-56-side)/2,y0=H-32;
+          var X=function(v){return x0+(v-mn)/(mx-mn)*side;},Y=function(v){return y0-(v-mn)/(mx-mn)*side;};
+          c.fillStyle='#f7fafd'; c.fillRect(0,0,W,H);
+          var raw=(mx-mn)/4,p=Math.pow(10,Math.floor(Math.log10(raw)));
+          var st=[1,2,2.5,5,10].filter(function(q){return q*p>=raw;})[0]*p;
+          c.font='9px JetBrains Mono,monospace'; c.strokeStyle='#d8e2f0'; c.lineWidth=.5;
+          for(var v=Math.ceil(mn/st)*st;v<=mx;v+=st){
+            c.beginPath(); c.moveTo(X(v),y0-side); c.lineTo(X(v),y0); c.moveTo(x0,Y(v)); c.lineTo(x0+side,Y(v)); c.stroke();
+            c.fillStyle=C.t; c.textAlign='right'; c.fillText(+v.toFixed(2),x0-4,Y(v)+3);
+            c.textAlign='center'; c.fillText(+v.toFixed(2),X(v),y0+11);
+          }
+          c.strokeRect(x0,y0-side,side,side);
+          c.strokeStyle='rgba(192,120,0,.4)'; c.setLineDash([4,4]); c.lineWidth=.8;
+          c.beginPath(); c.moveTo(X(mn),Y(mn)); c.lineTo(X(mx),Y(mx)); c.stroke(); c.setLineDash([]);
+          c.fillStyle=color; c.globalAlpha=.4;
+          var n=rr.length-1,step=Math.max(1,Math.ceil(n/6000));
+          for(var i=0;i<n;i+=step){c.beginPath();c.arc(X(rr[i]),Y(rr[i+1]),n>1500?1.3:1.8,0,6.283);c.fill();}
+          c.globalAlpha=1; c.fillStyle=C.t; c.textAlign='center';
+          c.fillText('RR n (ms)',x0+side/2,H-6);
+          c.save(); c.translate(x0-34,y0-side/2); c.rotate(-1.5708); c.fillText('RR n+1 (ms)',0,0); c.restore();
         }
         // ── Per-window chart rendering ──────────────────────────────────────
         function fmtN(v, d) { return (v == null || isNaN(v)) ? '—' : (+v).toFixed(d || 1); }
@@ -3075,7 +3080,7 @@ const IO = {
                 borderColor: '#d8e2f0', borderWidth: 1,
                 titleColor: '#1a2535', bodyColor: '#4a5e78', padding: 6,
                 callbacks: {
-                  title: function(ctx) { return 'Latido' + ctx[0].dataIndex; },
+                  title: function(ctx) { return 'Latido ' + (ctx[0].dataIndex + 1); },
                   label: function(ctx) { return 'RR: ' + Math.round(ctx.raw) + ' ms'; }
                 }
               }}
@@ -3083,73 +3088,7 @@ const IO = {
           });
         }
 
-        function rWinPoincare(wi, w) {
-          var cv = document.getElementById('rwp-' + wi);
-          if (!cv) return;
-          // Use physical pixel dimensions for crisp rendering
-          var W = cv.parentElement.offsetWidth || 320;
-          var H = 220;
-          var dpr = window.devicePixelRatio || 1;
-          cv.width  = W * dpr;
-          cv.height = H * dpr;
-          cv.style.width  = W + 'px';
-          cv.style.height = H + 'px';
-          var ctx2 = cv.getContext('2d');
-          ctx2.scale(dpr, dpr);
-
-          var pad = 28;
-          var pW  = W - 2 * pad, pH = H - 2 * pad;
-          var mn  = Math.min.apply(null, w.rr) * 0.97;
-          var mx  = Math.max.apply(null, w.rr) * 1.03;
-          var sX  = function(v) { return pad + (v - mn) / (mx - mn) * pW; };
-          var sY  = function(v) { return H - pad - (v - mn) / (mx - mn) * pH; };
-
-          ctx2.fillStyle = '#f7fafd';
-          ctx2.fillRect(0, 0, W, H);
-
-          // Grid
-          ctx2.strokeStyle = '#e8eef6'; ctx2.lineWidth = 0.5;
-          for (var gi = 0; gi <= 4; gi++) {
-            var gx = pad + gi / 4 * pW;
-            var gy = pad + gi / 4 * pH;
-            ctx2.beginPath(); ctx2.moveTo(gx, pad); ctx2.lineTo(gx, H - pad); ctx2.stroke();
-            ctx2.beginPath(); ctx2.moveTo(pad, gy); ctx2.lineTo(W - pad, gy); ctx2.stroke();
-          }
-
-          // Identity line (RR(n) = RR(n+1))
-          ctx2.strokeStyle = 'rgba(192,120,0,.25)'; ctx2.lineWidth = 1; ctx2.setLineDash([4, 4]);
-          ctx2.beginPath(); ctx2.moveTo(sX(mn), sY(mn)); ctx2.lineTo(sX(mx), sY(mx)); ctx2.stroke();
-          ctx2.setLineDash([]);
-
-          // Points
-          var pts = Math.min(w.rr.length - 1, 700);
-          ctx2.fillStyle = (w.color || '#1457b8') + '60';
-          for (var pi = 0; pi < pts; pi++) {
-            ctx2.beginPath();
-            ctx2.arc(sX(w.rr[pi]), sY(w.rr[pi + 1]), 2.2, 0, 6.2832);
-            ctx2.fill();
-          }
-
-          // Axis labels
-          ctx2.fillStyle = '#8a9bb8'; ctx2.font = '9px JetBrains Mono,monospace';
-          ctx2.textAlign = 'center';
-          ctx2.fillText('RR(n), ms', W / 2, H - 4);
-          ctx2.save(); ctx2.translate(10, H / 2); ctx2.rotate(-Math.PI / 2);
-          ctx2.fillText('RR(n+1), ms', 0, 0); ctx2.restore();
-
-          // Tick labels
-          ctx2.fillStyle = '#b0baca'; ctx2.font = '8px JetBrains Mono,monospace';
-          ctx2.textAlign = 'right';
-          for (var ti = 0; ti <= 4; ti++) {
-            var tv = mn + ti / 4 * (mx - mn);
-            ctx2.fillText(Math.round(tv), pad - 3, sY(tv) + 3);
-          }
-          ctx2.textAlign = 'center';
-          for (var ti2 = 0; ti2 <= 4; ti2++) {
-            var tv2 = mn + ti2 / 4 * (mx - mn);
-            ctx2.fillText(Math.round(tv2), sX(tv2), H - pad + 11);
-          }
-        }
+        function rWinPoincare(wi, w) { poincare(document.getElementById('rwp-' + wi), w.rr, w.color, 220); }
 
         function rWinPSD(wi, w) {
           var el = document.getElementById('rwf-' + wi);
@@ -3170,17 +3109,13 @@ const IO = {
                 barPercentage: 1.2, categoryPercentage: 1
               }]
             },
-            options: Object.assign({}, ax(
-              { title: { display: true, text: 'Frecuencia (Hz)', color: C.t, font: { size: 11 } },
-                ticks: { color: C.t, font: BF, maxTicksLimit: 6 } },
-              { title: { display: true, text: 'ms²/Hz', color: C.t, font: { size: 11 } } }
-            ), { plugins: { legend: { display: false }, tooltip: {
+            options: Object.assign({}, psdAxes(w.psdF, w.psdP, w.lfMin, el), { plugins: { legend: { display: false }, tooltip: {
               enabled: true, backgroundColor: '#fff',
               borderColor: '#d8e2f0', borderWidth: 1, padding: 5,
               titleColor: '#1a2535', bodyColor: '#4a5e78',
               callbacks: {
                 title: function(ctx) { return w.psdF[ctx[0].dataIndex].toFixed(4) + ' Hz'; },
-                label: function(ctx) { return ctx.raw.toFixed(4) + ' ms²/Hz'; }
+                label: function(ctx) { return Math.round(ctx.raw) + ' ms²/Hz'; }
               }
             }}})
           });
@@ -3505,7 +3440,10 @@ const UI = {
     if (!rec.windows) rec.windows = [];
   
     const rr = rec.cleanRR || rec.rrMs;
+    const open = WindowMgr.getActive();
+    if (!open) state.activeWindowId = null;
     this.renderAnalysisMetrics(rec);   // left panel
+    if (open) this.renderWindowMetrics(open);
     this.renderAnalysisCenter(rec, rr); // center panel
   },
   
@@ -3596,16 +3534,13 @@ const UI = {
       <div class="chart-row" style="margin-bottom:12px">
         <div class="chart-card"><div class="chart-card-header">
             <span class="chart-card-title">Densidad espectral de potencia</span>
-            <div style="display:flex;gap:8px;font-size:10px">
-              <span style="color:rgba(100,136,255,0.9)">■ VLF</span>
-              <span style="color:rgba(255,160,32,0.9)">■ LF</span>
-              <span style="color:var(--accent)">■ HF</span>
-            </div>
+            <button type="button" class="btn btn-secondary btn-sm" id="psdScaleBtn" hidden onclick="Charts.togglePSDScale()">Ver VLF completa</button>
+            <div class="band-legend"><span><i style="background:#6488FF"></i>VLF</span><span><i style="background:#FFA020"></i>LF</span><span><i style="background:#00B2C6"></i>HF</span></div>
           </div>
-          <div class="chart-body"><div class="chart-container" style="height:170px"><canvas id="psdChart" role="img" aria-label="Densidad espectral de potencia"></canvas></div></div></div>
+          <div class="chart-body"><div class="chart-container" style="height:220px"><canvas id="psdChart" role="img" aria-label="Densidad espectral de potencia"></canvas></div></div></div>
         <div class="chart-card"><div class="chart-card-header"><span class="chart-card-title">Diagrama de Poincaré</span></div>
           <div class="chart-body" style="display:flex;align-items:center;justify-content:center">
-            <canvas id="poincareCanvas" style="width:100%;height:200px" role="img" aria-label="Diagrama de Poincaré"></canvas>
+            <canvas id="poincareCanvas" style="width:100%;height:220px" role="img" aria-label="Diagrama de Poincaré"></canvas>
           </div></div>
       </div>
   
@@ -3905,6 +3840,7 @@ const App = {
 
   async loadRecordings() {
     state.recordings = await DB.getAll('recordings');
+    UI.renderFolderTree();
     UI.renderLibrary();
     UI.updateStorageInfo();
   },
@@ -4207,7 +4143,7 @@ const App = {
     view.classList.add('tab-' + tab);
 
     document.querySelectorAll('#analyzeTabBar .mst-btn').forEach(b =>
-      b.classList.toggle('active', b.dataset.tab === tab)
+      { b.classList.toggle('active', b.dataset.tab === tab); b.setAttribute('aria-pressed', String(b.dataset.tab === tab)); }
     );
 
     // Charts rendered into a hidden container have 0-size; re-render when revealed
@@ -4229,7 +4165,7 @@ const App = {
     view.classList.add('tab-' + tab);
 
     document.querySelectorAll('#cleanTabBar .mst-btn').forEach(b =>
-      b.classList.toggle('active', b.dataset.tab === tab)
+      { b.classList.toggle('active', b.dataset.tab === tab); b.setAttribute('aria-pressed', String(b.dataset.tab === tab)); }
     );
 
     // Re-draw when chart tab becomes visible (canvas was hidden during init)

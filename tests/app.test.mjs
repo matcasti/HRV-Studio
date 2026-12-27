@@ -74,6 +74,18 @@ await test('registro de ejemplo: tres ventanas y siempre los mismos latidos', as
   assert.ok(a.$$('.metric-item').length > 20);
   await a.App.loadExample();
   assert.equal(a.state.recordings.length, 1);
+  assert.match(a.$('#folderTree').textContent, /Todas\s*1/);
+});
+
+await test('histograma: intervalos de menor a mayor, también con valores negativos', () => {
+  const h = a.Charts.histogram([-35, -10, -1, 0, 9, 20], 10);
+  assert.deepEqual([...h.labels], ['-40', '-30', '-20', '-10', '0', '10', '20']);
+  assert.deepEqual([...h.counts], [1, 0, 0, 2, 2, 0, 1]);
+});
+
+await test('marcas redondas en los ejes', () => {
+  assert.deepEqual([...a.Charts.ticks(519, 1104, 4)], [600, 800, 1000]);
+  assert.deepEqual([...a.Charts.beatTicks(1181)], [1, 250, 500, 750, 1000]);
 });
 
 await test('SDNN, RMSSD y pNN50 de una serie calculada a mano', () => {
@@ -103,6 +115,16 @@ await test('limpieza: quita los ectópicos del ejemplo, deshace y vuelve al orig
   a.App.switchView('clean'); await a.wait();
   a.Clean.resetAll(); await a.Clean.saveClean(); await a.wait();
   assert.deepEqual([...a.state.currentRecording.cleanRR], before);
+});
+
+await test('guardar la limpieza conserva la ventana abierta y sus métricas', async () => {
+  const win = a.state.currentRecording.windows[1];
+  a.App.switchView('analyze'); a.WindowMgr.setActive(win.id); await a.wait();
+  const shown = a.$('#mainMetricsContainer').textContent;
+  a.App.switchView('clean'); await a.wait(); await a.Clean.saveClean(); await a.wait();
+  assert.equal(a.state.activeWindowId, win.id);
+  assert.equal(a.$('#mainMetricsContainer').textContent, shown);
+  a.UI.restoreFullRecording();
 });
 
 await test('salir de Limpiar con cambios sin guardar pregunta antes', async () => {
